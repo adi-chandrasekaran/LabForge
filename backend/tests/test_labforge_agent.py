@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from backend.app import database
 from backend.app.agent_research import AgentRunCreate, ProviderResponse, ProviderToolCall, execute_run
-from backend.app.models import AgentChangeSet, Project, User, Workflow
+from backend.app.models import AgentChangeSet, Project, User, Workflow, WorkflowStep
 from backend.app.services import change_sets
 
 API = "/api/v1/agent"
@@ -385,3 +385,46 @@ def test_gemini_retries_invalid_final_answer_with_json_schema_and_no_tools(clien
     assert requests[1]["config"]["response_mime_type"] == "application/json"
     assert "response_json_schema" in requests[1]["config"]
     assert "tools" not in requests[1]["config"]
+
+
+def test_invalid_gemini_progress_reply_uses_both_scoped_workflows_and_audits_evidence(client, monkeypatch):
+    from backend.app.config import get_settings
+
+    monkeypatch.setenv("NMR_LAB_GEMINI_API_KEY", "synthetic-progress-key")
+    get_settings.cache_clear()
+    with database.SessionLocal() as db:
+        db.get(WorkflowStep, "b1-05").status_template = "complete"
+        db.commit()
+
+    calls = [
+        SimpleNamespace(id="workflows", name="list_workflows", args={"project_id": "project-anc2"}),
+        SimpleNamespace(id="experiments", name="list_experiments", args={"project_id": "project-anc2"}),
+    ]
+    requests = []
+
+    def generate_content(**request):
+        requests.append(request)
+        if len(requests) == 1:
+            return SimpleNamespace(response_id="records", candidates=[], function_calls=calls, text="")
+        return SimpleNamespace(response_id="invalid-citation", candidates=[], function_calls=[], text=json.dumps({
+            "answer": "Both batches are complete.", "data_availability": "retrieved",
+            "evidence_tool_call_ids": ["a model-invented citation"],
+        }))
+
+    monkeypatch.setattr("google.genai.Client", lambda **_: SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
+    client.put(f"{API}/hosted-consent", json={"allowed": True})
+    conversation = client.post(f"{API}/conversations", json={}).json()
+    response = client.post(f"{API}/conversations/{conversation['id']}/runs", json={
+        "message": "Provide me progress on the ANC2 - both batches",
+    })
+    assert response.status_code == 200, response.text
+    run = response.json()
+    answer = run["final_answer"]
+    assert "No experiment runs are logged" in answer
+    assert "**ANC2 Batch 1**" in answer and "5 of 13 steps complete" in answer
+    assert "**ANC2 Batch 2**" in answer and "0 of 10 steps complete" in answer
+    assert "Last completed step: Dialysis" in answer
+    assert "Next recorded step: SUMO Cleavage" in answer
+    assert "Both batches are complete." not in answer
+    assert run["evidence_tool_call_ids"] == [call["id"] for call in run["tool_calls"]]
+    assert len(requests) == 2

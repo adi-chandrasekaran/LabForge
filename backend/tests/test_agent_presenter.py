@@ -1,4 +1,4 @@
-from backend.app.agent_presenter import format_tool_evidence
+from backend.app.agent_presenter import format_project_progress, format_tool_evidence
 
 
 def test_formats_projects_without_internal_record_noise() -> None:
@@ -52,3 +52,27 @@ def test_omits_empty_auxiliary_results_when_evidence_exists() -> None:
 
     assert "ANC2 reference" in answer
     assert "No matching records" not in answer
+
+
+def test_project_progress_uses_the_latest_run_per_workflow():
+    workflows = [
+        {"id": "one", "title": "First batch", "steps": [{"label": "Template step", "status_template": "complete"}]},
+        {"id": "two", "title": "Second batch", "steps": [{"label": "Queue step", "status_template": "pending"}]},
+    ]
+    older = {
+        "title": "Earlier run", "experiment_date": "2026-10-02",
+        "workflow_runs": [{"source_workflow_id": "one", "step_runs": [{"label": "Earlier step", "status": "complete"}]}],
+    }
+    latest = {
+        "title": "Latest run", "experiment_date": "2026-10-03",
+        "workflow_runs": [{"source_workflow_id": "one", "step_runs": [{"label": "Current step", "status": "running"}]}],
+    }
+
+    answer = format_project_progress(workflows, [older, latest])
+
+    assert "**First batch**\n0 of 1 steps complete" in answer
+    assert "In progress: Current step" in answer
+    assert "Latest experiment: Latest run (2026-10-03)" in answer
+    assert "Earlier run" not in answer and "Template step" not in answer
+    assert "**Second batch**\n0 of 1 steps complete" in answer
+    assert "No experiment run is recorded for this workflow" in answer
