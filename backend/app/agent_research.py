@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from .agent_tools import TOOL_REGISTRY
-from .agent_presenter import format_tool_evidence
+from .agent_presenter import format_project_progress, format_tool_evidence
 from .config import Settings, get_settings
 from .models import AgentConversation, AgentRun, AgentToolCall, User
 from .services import research_assets
@@ -38,6 +38,9 @@ or chemical-shift perturbations, resolve both spectrum IDs first. Never repeat a
 tool call; use results from earlier calls to choose the next arguments."""
 
 GEMINI_INSTRUCTIONS = ASSISTANT_INSTRUCTIONS.replace("read-only tools", "LabForge read tools") + """
+For project progress, resolve the project with list_projects, then use list_workflows and list_experiments
+with that project's ID. Prefer recorded experiment status and use clearly labeled workflow status when
+there are no runs. The project-wide progress_percent reflects experiment runs only.
 For a requested notebook change, inspect describe_actions and resolve existing names using read tools.
 If several records match, ask which one the user meant. Use propose_change_set once for all compatible changes,
 with an alias for a newly created record that later operations reference as $alias. Proposals remain pending
@@ -1166,13 +1169,63 @@ def _answer_for_reviewable_change(run: AgentRun) -> AgentFinalAnswer | None:
     return None
 
 
+def _answer_for_project_progress(run: AgentRun) -> AgentFinalAnswer | None:
+    request = run.user_request.casefold().strip()
+    if not re.search(r"\b(?:progress|status|how far|how much is left)\b", request):
+        return None
+    if run.asset_manifest or re.match(r"^(?:please\s+)?(?:update|change|set|mark|record|log|edit)\b", request):
+        return None
+    if any(call.tool_name in {"propose_change_set", "web_research", "search_research_library"} for call in run.tool_calls):
+        return None
+
+    successful = [
+        call for call in sorted(run.tool_calls, key=lambda call: call.sequence)
+        if call.status == "completed" and call.result and call.result.get("ok")
+    ]
+    workflow_calls = {
+        call.arguments["project_id"]: call
+        for call in successful if call.tool_name == "list_workflows" and call.arguments.get("project_id")
+    }
+    if len(workflow_calls) != 1:
+        return None
+    project_id, workflow_call = next(iter(workflow_calls.items()))
+    experiment_call = next((
+        call for call in reversed(successful)
+        if call.tool_name == "list_experiments" and call.arguments.get("project_id") in {None, project_id}
+    ), None)
+    if experiment_call is None:
+        return None
+
+    workflows = [
+        workflow for workflow in _record_list([workflow_call.result["data"]])
+        if workflow.get("project_id") == project_id and "standardized" not in (workflow.get("tags") or [])
+    ]
+    batch_names = set(re.findall(r"\bbatch\s+(\d+)\b", request))
+    if batch_names:
+        workflows = [
+            workflow for workflow in workflows
+            if batch_names.intersection(re.findall(r"\bbatch\s+(\d+)\b", workflow["title"].casefold()))
+        ]
+    if not workflows:
+        return None
+    experiments = [
+        experiment for experiment in _record_list([experiment_call.result["data"]])
+        if experiment.get("project_id") == project_id
+    ]
+    return AgentFinalAnswer(
+        answer=format_project_progress(workflows, experiments),
+        data_availability="retrieved",
+        evidence_tool_call_ids=[workflow_call.id, experiment_call.id],
+    )
+
+
 def _finalize_gemini_answer(run: AgentRun, provider: GeminiResearchAssistant, output: str) -> AgentFinalAnswer:
     try:
         return _validate_final_answer(run, output)
     except AgentExecutionException:
-        review = _answer_for_reviewable_change(run)
-        if review is not None:
-            return review
+        documented_answer = _answer_for_reviewable_change(run) or _answer_for_project_progress(run)
+        if documented_answer is not None:
+            return documented_answer
         response = provider.repair_final_answer()
         run.provider_response_id = response.id
         return _validate_final_answer(run, response.output_text)

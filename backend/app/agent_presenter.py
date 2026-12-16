@@ -22,6 +22,55 @@ def _heading(noun: str, count: int) -> str:
     return f"I found {count} {noun if count == 1 else noun + 's'}:"
 
 
+def _step_progress(steps: list[dict[str, Any]], status_key: str) -> str:
+    if not steps:
+        return "No steps are recorded."
+
+    complete = [step for step in steps if step.get(status_key) == "complete"]
+    detail = [f"{len(complete)} of {len(steps)} steps complete ({round(100 * len(complete) / len(steps))}%)."]
+    if complete:
+        detail.append(f"Last completed step: {_value(complete[-1].get('label'))}.")
+    for statuses, label in (
+        ({"error", "blocked"}, "Needs attention"),
+        ({"running"}, "In progress"),
+        ({"pending", "planned"}, "Next recorded step"),
+    ):
+        current = next((step for step in steps if step.get(status_key) in statuses), None)
+        if current:
+            detail.append(f"{label}: {_value(current.get('label'))}.")
+            break
+    return " ".join(detail)
+
+
+def format_project_progress(workflows: list[dict[str, Any]], experiments: list[dict[str, Any]]) -> str:
+    """Prefer the latest recorded run per workflow, with a labeled workflow-status fallback."""
+    latest_runs: dict[str, tuple[dict, dict]] = {}
+    recent = sorted(experiments, key=lambda item: (item.get("experiment_date") or "", item.get("created_at") or ""), reverse=True)
+    for experiment in recent:
+        for workflow_run in _items(experiment.get("workflow_runs")):
+            source = workflow_run.get("source_workflow_id")
+            if source:
+                latest_runs.setdefault(source, (experiment, workflow_run))
+
+    lines = []
+    if not experiments:
+        lines.append("No experiment runs are logged for this project. Here is the progress recorded on the workflows.")
+    for workflow in workflows:
+        title = workflow.get("title") or "Untitled workflow"
+        match = latest_runs.get(workflow["id"])
+        if match:
+            experiment, workflow_run = match
+            progress = _step_progress(_items(workflow_run.get("step_runs")), "status")
+            run_label = _value(experiment.get("title"), "untitled experiment")
+            date = experiment.get("experiment_date")
+            source = f"Latest experiment: {run_label}" + (f" ({date})" if date else "") + "."
+        else:
+            progress = _step_progress(_items(workflow.get("steps")), "status_template")
+            source = "Workflow status. No experiment run is recorded for this workflow." if experiments else ""
+        lines.append(f"**{title}**\n{progress}" + (f" {source}" if source else ""))
+    return "\n\n".join(lines)
+
+
 def _format_records(tool_name: str, data: Any) -> str:
     records = _items(data)
     if not records:
