@@ -1,6 +1,6 @@
 from collections.abc import Generator
 from typing import Optional
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from .config import get_settings
 
@@ -71,14 +71,17 @@ configure_database()
 
 
 def init_db() -> None:
-    from . import models  # noqa: F401
+    from . import models
     from .seed import seed_reference_data
-    from .sync import ensure_sync_state
+    from .sync import SYNC_STATE_ID, ensure_sync_state
 
     Base.metadata.create_all(bind=engine)
     _apply_schema_updates()
     with SessionLocal() as db:
-        seed_reference_data(db)
+        if db.get(models.SyncState, SYNC_STATE_ID) is None:
+            # An existing notebook may predate sync. Its records also establish it as initialized.
+            if not (db.scalar(select(models.User.id).limit(1)) or db.scalar(select(models.Project.id).limit(1))):
+                seed_reference_data(db)
         ensure_sync_state(db)
         db.commit()
 

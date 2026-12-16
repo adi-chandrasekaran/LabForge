@@ -49,3 +49,30 @@ test("file library upload, assistant attachment, and saved citation work in a na
   await expect(citation).toBeVisible();
   await expect.poll(() => page.locator("body").evaluate(body => body.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("keeps a saved failed turn visible in the current conversation", async ({ page, request }) => {
+  await request.put(`${api}/agent/hosted-consent`, { data: { allowed: true } });
+  const prompt = "List my saved spectra";
+  const failure = "The provider could not complete this request.";
+  const failedRun = {
+    id: "failed-test-run", user_request: prompt, status: "failed",
+    failure_detail: failure, tool_calls: [],
+  };
+  await page.route("**/api/v1/agent/conversations/*/runs", route => route.fulfill({ json: [failedRun] }));
+  await page.route("**/api/v1/agent/conversations/*/runs/failed-test-run", route => route.fulfill({ json: failedRun }));
+  await page.route("**/api/v1/agent/conversations/*/stream", route => route.fulfill({
+    contentType: "text/event-stream",
+    body: `event: error\ndata: ${JSON.stringify({ message: failure, run_id: failedRun.id })}\n\n`,
+  }));
+
+  await page.goto("/assistant");
+  const composer = page.getByPlaceholder("Ask a question about your NMR data", { exact: false });
+  await composer.fill(prompt);
+  await page.getByRole("button", { name: "Ask assistant" }).click();
+
+  const turn = page.getByTestId("agent-run");
+  await expect(turn).toContainText(prompt);
+  await expect(turn).toContainText(failure);
+  await expect(composer).toHaveValue(prompt);
+  await expect(page.getByRole("heading", { name: "What are you working on?" })).toHaveCount(0);
+});

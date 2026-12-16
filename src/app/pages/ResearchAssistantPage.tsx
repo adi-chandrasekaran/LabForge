@@ -178,8 +178,8 @@ export default function ResearchAssistantPage() {
     setBusy(true);
     setError("");
     setStage("Preparing request");
+    let id = selectedId;
     try {
-      let id = selectedId;
       if (!id) {
         id = (await createAgentConversation("NMR research assistant")).id;
         window.localStorage.setItem(STORAGE_KEY, id);
@@ -202,6 +202,14 @@ export default function ResearchAssistantPage() {
       requestAnimationFrame(() => conversationEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
     } catch (failure) {
       setError(signal.signal.aborted ? "Request cancelled. Your message is still in the composer." : messageFor(failure));
+      if (gemini && id && !signal.signal.aborted) {
+        const [savedRuns, savedChanges, savedConversations] = await Promise.allSettled([
+          fetchAgentRuns(id), fetchChangeSets(id), fetchAgentConversations(query, archivedHistory),
+        ]);
+        if (savedRuns.status === "fulfilled") setRuns(savedRuns.value);
+        if (savedChanges.status === "fulfilled") setChanges(savedChanges.value);
+        if (savedConversations.status === "fulfilled") setConversations(savedConversations.value);
+      }
     } finally {
       controller.current = null;
       setDraftAnswer("");

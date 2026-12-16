@@ -1345,5 +1345,3 @@ def seed_reference_data(db: Session) -> None:
         "If Batch 2 refolding improves solubility, record the NaCl increment and which fractions stayed monodisperse.",
         referenced_workflow_id="workflow-anc2-batch-2",
     )
-
-    db.commit()

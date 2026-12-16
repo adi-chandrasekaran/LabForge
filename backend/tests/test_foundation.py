@@ -39,3 +39,20 @@ def test_cors_allows_localhost_dev_ports(client) -> None:
     )
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:4180"
+
+
+def test_database_initialization_preserves_showcase_edits_and_deletions(client) -> None:
+    from backend.app import database
+
+    updated = client.patch("/api/v1/workflows/workflow-anc2-batch-1/steps/b1-06", json={
+        "label": "SUMO Cleavage",
+        "status_template": "complete",
+    })
+    assert updated.status_code == 200
+    assert client.delete("/api/v1/projects/project-shared-methods").status_code == 204
+
+    database.init_db()
+
+    workflow = client.get("/api/v1/workflows/workflow-anc2-batch-1").json()
+    assert next(step for step in workflow["steps"] if step["id"] == "b1-06")["status_template"] == "complete"
+    assert client.get("/api/v1/projects/project-shared-methods").status_code == 404
