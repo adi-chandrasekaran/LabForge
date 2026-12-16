@@ -74,7 +74,7 @@ def format_project_progress(workflows: list[dict[str, Any]], experiments: list[d
 def format_spectrum_inventory(records: list[dict[str, Any]], experiment_type: str | None = None) -> str:
     if not records:
         kind = f"{experiment_type} " if experiment_type else ""
-        return f"No stored {kind}spectra matched this lookup. There is no acquisition metadata to summarize."
+        return f"There were **zero stored {kind}spectra** for me to summarize."
     return _format_records("list_spectra", records)
 
 

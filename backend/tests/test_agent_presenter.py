@@ -85,7 +85,8 @@ def test_spectrum_inventory_reports_absence_and_preserves_acquisition_units():
         "spectrometer_frequency_mhz": 600.13, "temperature_k": 298.15, "peak_count": 42,
     }])
 
-    assert empty == "No stored HSQC spectra matched this lookup. There is no acquisition metadata to summarize."
+    assert empty == "There were **zero stored HSQC spectra** for me to summarize."
+    assert format_spectrum_inventory([]) == "There were **zero stored spectra** for me to summarize."
     assert "600.13 MHz" in recorded
     assert "298.15 K" in recorded
     assert "1H, 15N" in recorded

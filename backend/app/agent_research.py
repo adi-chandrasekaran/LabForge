@@ -1245,7 +1245,7 @@ def _answer_for_spectrum_inventory(run: AgentRun) -> AgentFinalAnswer | None:
     spectra = _record_list([call.result["data"]])
     if not spectra and call.result["data"]:
         return None
-    experiment_type = "HSQC" if re.search(r"\bhsqc\b", request) else None
+    experiment_type = "HSQC" if spectra and re.search(r"\bhsqc\b", request) else None
     if experiment_type:
         spectra = [
             spectrum for spectrum in spectra

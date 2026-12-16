@@ -453,8 +453,7 @@ def test_invalid_hsqc_inventory_reply_uses_the_empty_spectrum_lookup(client, mon
     assert response.status_code == 200, response.text
     run = response.json()
     assert run["status"] == "completed"
-    assert "No stored HSQC spectra" in run["final_answer"]
-    assert "no acquisition metadata" in run["final_answer"]
+    assert run["final_answer"] == "There were **zero stored spectra** for me to summarize."
     assert run["citations"][0]["tool_call_id"] == run["tool_calls"][0]["id"]
     assert run["tool_calls"][0]["result"]["data"] == []
     assert len(requests) == 2
