@@ -1,6 +1,6 @@
 import type { AttachmentRecord, IOItem, Param, StepStatus, WorkflowStep } from "./types";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) || "http://127.0.0.1:8000/api/v1";
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || "/api/v1").replace(/\/$/, "");
 const API_ROOT = API_BASE.replace(/\/api\/v1$/, "");
 const SYNC_REFRESH_EVENT = "nmr-lab-sync-refresh";
 
@@ -919,13 +919,17 @@ function toStepPayload(step: WorkflowStep) {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
   const method = init?.method?.toUpperCase() ?? "GET";
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...(init?.headers || {}),
-    },
-  });
+  const headers = new Headers(init?.headers);
+  if (init?.body && !isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  } catch (error) {
+    if (init?.signal?.aborted) throw error;
+    throw new ApiRequestError("Could not reach the LabForge API. Check that the local backend is running.", 0);
+  }
   if (!response.ok) {
     const raw = await response.text();
     let message = raw;

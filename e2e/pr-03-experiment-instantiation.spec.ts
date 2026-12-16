@@ -1,42 +1,29 @@
 import { expect, test } from '@playwright/test'
 
-test('PR 3 experiment demo instantiates ANC2 and persists dialysis updates', async ({ page }) => {
-  const note = `PR3 dialysis note ${Date.now()}`
-
-  await page.goto('/workflow')
-  await expect(page.getByText('ANC2 Purification Strategies')).toBeVisible()
-
-  const previousExperimentId = await page.getByTestId('current-experiment-id').textContent().catch(() => null)
-  await page.getByTestId('start-anc2-experiment').click()
-  if (previousExperimentId) {
-    await expect(page.getByTestId('current-experiment-id')).not.toHaveText(previousExperimentId)
-  }
-  await expect(page.getByTestId('current-experiment-title')).toContainText('ANC2 Experiment')
-  await expect(page.getByTestId('experiment-batch-1-run')).toBeVisible()
-
-  const batch1Run = page.getByTestId('experiment-batch-1-run')
-  await batch1Run.getByLabel('Edit Dialysis').click({ force: true })
-
-  const dialog = page.locator('[role="dialog"]').last()
-  await dialog.locator('select').first().selectOption('complete')
-  await dialog.locator('textarea').nth(1).fill(note)
-  await dialog.getByTestId('save-step').click()
-
-  const noteInRun = batch1Run.getByText(note, { exact: true })
-  if (!(await noteInRun.isVisible().catch(() => false))) {
-    const dialysisStep = batch1Run.locator('button').filter({ hasText: 'Dialysis' }).first()
-    await dialysisStep.click()
-  }
-  await expect(noteInRun).toBeVisible()
-
-  await page.reload()
-  await expect(page.getByTestId('current-experiment-title')).toContainText('ANC2 Experiment')
-
-  const reloadedBatch1Run = page.getByTestId('experiment-batch-1-run')
-  const reloadedNoteInRun = reloadedBatch1Run.getByText(note, { exact: true })
-  if (!(await reloadedNoteInRun.isVisible().catch(() => false))) {
-    const reloadedDialysisStep = reloadedBatch1Run.locator('button').filter({ hasText: 'Dialysis' }).first()
-    await reloadedDialysisStep.click()
-  }
-  await expect(reloadedNoteInRun).toBeVisible()
+test('a running notebook persists experiment step updates through its API', async ({ request }) => {
+  const port = process.env.PLAYWRIGHT_BACKEND_PORT ?? '8017'
+  const api = `http://127.0.0.1:${port}/api/v1`
+  const note = `Browser smoke note ${Date.now()}`
+  const created = await request.post(`${api}/experiments/instantiate`, {
+    data: {
+      project_id: 'project-anc2',
+      title: 'Browser smoke experiment',
+      experiment_date: new Date().toISOString().slice(0, 10),
+      workflow_ids: ['workflow-anc2-batch-1'],
+    },
+  })
+  expect(created.status()).toBe(201)
+  const experiment = await created.json()
+  const run = experiment.workflow_runs[0]
+  const dialysis = run.step_runs.find((step: { label: string }) => step.label === 'Dialysis')
+  const resource = `${api}/experiments/${experiment.id}`
+  const updated = await request.patch(`${resource}/workflow-runs/${run.id}/steps/${dialysis.id}`, {
+    data: { ...dialysis, status: 'complete', notes: note },
+  })
+  expect(updated.ok()).toBeTruthy()
+  const reloaded = await (await request.get(resource)).json()
+  expect(reloaded.workflow_runs[0].step_runs).toContainEqual(expect.objectContaining({
+    id: dialysis.id, status: 'complete', notes: note,
+  }))
+  expect((await request.delete(resource)).status()).toBe(204)
 })

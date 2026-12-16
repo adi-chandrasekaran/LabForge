@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -26,10 +28,19 @@ from .nmr_import_routes import router as nmr_import_router
 
 
 settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description="Local-first API for the NMR lab notebook.",
+    lifespan=lifespan,
 )
 app.add_middleware(
     CORSMiddleware,
@@ -57,14 +68,8 @@ app.include_router(nmr_analysis_router)
 app.include_router(nmr_import_router)
 
 
-@app.on_event("startup")
-def startup() -> None:
-    init_db()
-
-
 @app.get(f"{settings.api_prefix}/health", response_model=HealthResponse, tags=["system"])
 def health() -> HealthResponse:
-    init_db()
     with database.engine.connect() as conn:
         conn.execute(text("select 1"))
     return HealthResponse(status="ok", app=settings.app_name, database="reachable")
@@ -72,5 +77,4 @@ def health() -> HealthResponse:
 
 @app.get(f"{settings.api_prefix}/me", response_model=UserRead, tags=["users"])
 def read_me(db: Session = Depends(get_db)) -> UserRead:
-    init_db()
     return get_or_create_mock_user(db)

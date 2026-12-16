@@ -7,10 +7,10 @@ dev: start
 local: start
 
 start:
-	@./scripts/start-local.sh
+	@bash "$(CURDIR)/scripts/start-local.sh"
 
 stop:
-	@./scripts/stop-local.sh
+	@bash "$(CURDIR)/scripts/stop-local.sh"
 
 kill: stop
 

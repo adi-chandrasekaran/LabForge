@@ -1,11 +1,5 @@
+# LabForge
 
-  # Science Lab Workflow Page
+LabForge is a local-first NMR lab notebook for projects, workflows, experiments, and research data.
 
-  This is a code bundle for Science Lab Workflow Page. The original project is available at https://www.figma.com/design/8sv6uvD1UFvbuYpoaRlwjo/Science-Lab-Workflow-Page.
-
-  ## Running the code
-
-  Run `npm i` to install the dependencies.
-
-  Run `npm run dev` to start the development server.
-  
+See [Local development](docs/operations/local-development.md) to install dependencies, start the frontend and API together, and run the test suites.
