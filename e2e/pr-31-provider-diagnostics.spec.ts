@@ -8,6 +8,7 @@ async function openAssistant(page: Page) {
     await route.fulfill({ json: { available: true, provider: "ollama", model: "llama3.2", detail: "Ollama is running and the model is installed." } });
   });
   await page.goto("/assistant");
+  await page.getByText("Provider configured", { exact: true }).click();
 }
 
 test("reports a successful live Ollama model test", async ({ page }) => {
@@ -47,8 +48,8 @@ test("explains when Ollama is unavailable", async ({ page }) => {
   await page.getByRole("button", { name: "Test provider connection" }).click();
 
   await expect(page.getByText("Ollama unavailable", { exact: true })).toBeVisible();
-  await expect(page.getByText("Next step: Open Ollama", { exact: false })).toBeVisible();
-  await expect(page.getByText("Diagnostic code: ollama unavailable")).toBeVisible();
+  await expect(page.getByText("Open Ollama, then test", { exact: false })).toBeVisible();
+  await expect(page.getByText("ollama unavailable", { exact: true }).last()).toBeVisible();
 });
 
 test("provides the exact pull command when the model is missing", async ({ page }) => {

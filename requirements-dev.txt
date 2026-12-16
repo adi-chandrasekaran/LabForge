@@ -7,3 +7,5 @@ pytest==8.3.4
 python-multipart==0.0.20
 sqlalchemy==2.0.37
 uvicorn[standard]==0.34.0
+pypdf==6.21.4
+Pillow==12.3.0

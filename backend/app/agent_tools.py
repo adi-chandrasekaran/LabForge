@@ -5,12 +5,13 @@ from typing import Any, Callable, Optional
 
 from fastapi import HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, TypeAdapter, ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .chat_routes import _serialize_channel, _serialize_message
-from .experiment_routes import _serialize_experiment
+from .services.experiments import _serialize_experiment
 from .models import User
-from .project_routes import serialize_project
+from .services.projects import serialize_project
 from .schemas import (
     ChatChannelRead,
     ChatMessageRead,
@@ -22,8 +23,10 @@ from .schemas import (
     SpectrumComparisonRead, SpectrumComparisonRequest, ChemicalShiftPerturbationRead, ChemicalShiftPerturbationRequest,
 )
 from .services import lookup as lookup_service
-from .services import nmr_domain, nmr_spectral, nmr_analysis
-from .workflow_routes import _serialize_workflow
+from .services import lab_access, nmr_domain, nmr_spectral, nmr_analysis, research_assets
+from .services.action_catalog import MemberSnapshot, describe_actions
+from .services.change_sets import Proposal, create_change_set
+from .services.workflows import _serialize_workflow
 from .workflow_draft_routes import DraftRead
 from .nmr_domain_routes import _sample, _protein, _ligand, _residue
 from .nmr_spectral_routes import _spectrum, _peak, _assignment, _shift
@@ -166,6 +169,7 @@ ToolHandler = Callable[..., Any]
 class ToolExecutionContext:
     conversation_id: Optional[str] = None
     run_id: Optional[str] = None
+    research_web: Optional[Callable[[], dict]] = None
 
 
 @dataclass(frozen=True)
@@ -182,35 +186,33 @@ class ToolDefinition:
     requires_agent_context: bool = False
 
 
-def _get_project(db: Session, _: User, payload: GetProjectInput) -> ProjectRead:
-    return serialize_project(db, lookup_service.get_project(db, payload.project_id))
+def _get_project(db: Session, user: User, payload: GetProjectInput) -> ProjectRead:
+    return serialize_project(db, lab_access.project(db, user, lookup_service.get_project(db, payload.project_id)))
 
 
-def _list_projects(db: Session, _: User, __: EmptyInput) -> list[ProjectRead]:
-    return [serialize_project(db, project) for project in lookup_service.list_projects(db)]
+def _list_projects(db: Session, user: User, _: EmptyInput) -> list[ProjectRead]:
+    records = lab_access.same_lab_records(db, user, lookup_service.list_projects(db), lab_access.project)
+    return [serialize_project(db, project) for project in records]
 
 
-def _get_workflow(db: Session, _: User, payload: GetWorkflowInput) -> WorkflowRead:
-    return _serialize_workflow(db, lookup_service.get_workflow(db, payload.workflow_id))
+def _get_workflow(db: Session, user: User, payload: GetWorkflowInput) -> WorkflowRead:
+    return _serialize_workflow(db, lab_access.workflow(db, user, lookup_service.get_workflow(db, payload.workflow_id)))
 
 
-def _list_workflows(db: Session, _: User, payload: ListWorkflowsInput) -> list[WorkflowRead]:
-    workflows = lookup_service.list_workflows(
-        db,
-        tag=payload.tag,
-        library_state=payload.library_state,
-        visibility=payload.visibility,
-        project_id=payload.project_id,
+def _list_workflows(db: Session, user: User, payload: ListWorkflowsInput) -> list[WorkflowRead]:
+    records = lookup_service.list_workflows(
+        db, tag=payload.tag, library_state=payload.library_state, visibility=payload.visibility, project_id=payload.project_id,
     )
-    return [_serialize_workflow(db, workflow) for workflow in workflows]
+    return [_serialize_workflow(db, workflow) for workflow in lab_access.same_lab_records(db, user, records, lab_access.workflow)]
 
 
-def _get_experiment(db: Session, _: User, payload: GetExperimentInput) -> ExperimentRead:
-    return _serialize_experiment(db, lookup_service.get_experiment(db, payload.experiment_id))
+def _get_experiment(db: Session, user: User, payload: GetExperimentInput) -> ExperimentRead:
+    return _serialize_experiment(db, lab_access.experiment(db, user, lookup_service.get_experiment(db, payload.experiment_id)))
 
 
-def _list_experiments(db: Session, _: User, payload: ListExperimentsInput) -> list[ExperimentRead]:
-    return [_serialize_experiment(db, experiment) for experiment in lookup_service.list_experiments(db, payload.project_id)]
+def _list_experiments(db: Session, user: User, payload: ListExperimentsInput) -> list[ExperimentRead]:
+    records = lookup_service.list_experiments(db, payload.project_id)
+    return [_serialize_experiment(db, experiment) for experiment in lab_access.same_lab_records(db, user, records, lab_access.experiment)]
 
 
 def _get_experiment_run_step(db: Session, user: User, payload: GetExperimentRunStepInput) -> ExperimentStepRunRead:
@@ -287,7 +289,64 @@ def _propose_workflow_change(
     ))
 
 
+class ActionCatalogInput(ToolInput):
+    names: list[str] = Field(default_factory=list, max_length=12, description="Action names to inspect. An empty list returns the catalog.")
+
+
+class ResearchSearchInput(ToolInput):
+    query: str = Field(min_length=2, max_length=240)
+
+
+def _describe_actions(_: Session, __: User, payload: ActionCatalogInput):
+    return describe_actions(payload.names)
+
+
+def _propose_change_set(db: Session, user: User, payload: Proposal, context: ToolExecutionContext):
+    if not context.run_id or not context.conversation_id:
+        raise HTTPException(409, "Change sets can only be proposed during an agent run")
+    change = create_change_set(db, user, payload, context.run_id, context.conversation_id)
+    return {"id": change.id, "summary": change.summary, "operation_count": len(change.operations), "status": change.status}
+
+
+def _list_lab_members(db: Session, user: User, _: EmptyInput):
+    query = select(User).where(User.lab_id == user.lab_id).order_by(User.display_name).limit(250)
+    if user.role != "professor":
+        query = query.where(User.is_active.is_(True))
+    return [MemberSnapshot.model_validate(member) for member in db.scalars(query)]
+
+
+def _search_research_library(db: Session, user: User, payload: ResearchSearchInput):
+    return research_assets.search_library(db, user, payload.query)
+
+
+def _web_research(_: Session, __: User, ___: EmptyInput, context: ToolExecutionContext):
+    if not context.research_web:
+        raise HTTPException(409, "Web research is off for this request")
+    return context.research_web()
+
+
 TOOL_REGISTRY: dict[str, ToolDefinition] = {
+    "describe_actions": ToolDefinition(
+        "describe_actions", "Inspect the supported application actions and schemas before you plan a change set.",
+        ActionCatalogInput, TypeAdapter(list[dict]), "read schema", "none", False, _describe_actions,
+    ),
+    "list_lab_members": ToolDefinition(
+        "list_lab_members", "Look up lab members by name, active state and role. Resolve names before proposing edits.",
+        EmptyInput, TypeAdapter(list[MemberSnapshot]), "read own lab", "none", False, _list_lab_members,
+    ),
+    "search_research_library": ToolDefinition(
+        "search_research_library", "Find relevant text passages or visual files in the requester's personal research library.",
+        ResearchSearchInput, TypeAdapter(list[dict]), "read own assets", "none", False, _search_research_library,
+    ),
+    "web_research": ToolDefinition(
+        "web_research", "Look up public, time-sensitive information from the user's prompt with Google Search grounding.",
+        EmptyInput, TypeAdapter(dict), "explicit web mode", "none", False, _web_research, requires_agent_context=True,
+    ),
+    "propose_change_set": ToolDefinition(
+        "propose_change_set", "Validate and save one ordered, reviewable plan. Inspect describe_actions schemas first. Use $alias to reference the record created by an earlier operation.",
+        Proposal, TypeAdapter(dict), "preview through existing application permissions",
+        "creates an AgentChangeSet for human review", False, _propose_change_set, model_callable=True, requires_agent_context=True,
+    ),
     "get_project": ToolDefinition("get_project", "Retrieve one project by id.", GetProjectInput, TypeAdapter(ProjectRead), "read; preserve backend project visibility behavior", "none", False, _get_project),
     "list_projects": ToolDefinition("list_projects", "List projects in the existing backend order.", EmptyInput, TypeAdapter(list[ProjectRead]), "read; preserve backend project visibility behavior", "none", False, _list_projects),
     "get_workflow": ToolDefinition("get_workflow", "Retrieve one workflow with steps and branches.", GetWorkflowInput, TypeAdapter(WorkflowRead), "read; preserve backend workflow visibility behavior", "none", False, _get_workflow),

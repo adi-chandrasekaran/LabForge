@@ -24,15 +24,15 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: `.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port ${backendPort}`,
+          command: `.venv/bin/python -m uvicorn backend.tests.browser_agent_fixture:app --host 127.0.0.1 --port ${backendPort}`,
           url: `${backendUrl}/api/v1/health`,
-          reuseExistingServer: true,
+          reuseExistingServer: false,
           timeout: 30_000,
         },
         {
           command: `VITE_API_BASE_URL=${frontendApiBase} npm run dev -- --host 127.0.0.1 --port ${frontendPort}`,
           url: frontendUrl,
-          reuseExistingServer: true,
+          reuseExistingServer: false,
           timeout: 30_000,
         },
       ],

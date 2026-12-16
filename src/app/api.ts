@@ -23,7 +23,58 @@ export interface WorkflowDraftRecord {
 }
 
 export interface AgentToolCallRecord { id: string; sequence: number; toolName: string; arguments: Record<string, unknown>; result?: Record<string, unknown> | null; status: string; errorMessage?: string | null; }
-export interface AgentRunRecord { id: string; userRequest: string; status: string; finalAnswer?: string | null; dataAvailability?: string | null; failureCode?: string | null; failureDetail?: string | null; toolCalls: AgentToolCallRecord[]; }
+export interface AgentCitation {
+  type: "document" | "web" | "labforge";
+  label: string;
+  asset_id?: string;
+  page?: number | null;
+  observation?: string;
+  url?: string;
+  retrieved_at?: string;
+  tool_call_id?: string;
+}
+export interface AgentAsset {
+  id: string;
+  label: string;
+  content_type: string;
+  size_bytes: number;
+  status: "ready" | "visual" | "failed";
+  page_count: number;
+  failure_detail: string | null;
+  created_at: string;
+}
+export interface AgentConversationRecord {
+  id: string;
+  title: string;
+  archived: boolean;
+  updated_at: string;
+}
+export interface ChangeImpact {
+  action: string;
+  group: string;
+  resource: string;
+  target: string | null;
+  result_id: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  destructive: boolean;
+  explanation: string;
+  source_notes?: string[];
+}
+export interface AgentChangeSet {
+  id: string;
+  run_id: string;
+  conversation_id: string;
+  summary: string;
+  notes: string[];
+  evidence: string[];
+  status: "pending" | "applied" | "rejected" | "expired" | "stale" | "failed";
+  operations: Array<{ position: number; preview: ChangeImpact; result: ChangeImpact | null }>;
+  expires_at: string;
+  decided_at: string | null;
+  failure_detail: string | null;
+}
+export interface AgentRunRecord { id: string; userRequest: string; status: string; finalAnswer?: string | null; dataAvailability?: string | null; failureCode?: string | null; failureDetail?: string | null; toolCalls: AgentToolCallRecord[]; citations: AgentCitation[]; assetManifest: Array<{ asset_id: string; label: string }>; }
 export interface AgentStatusRecord { available: boolean; provider: string; model: string; detail: string; }
 export interface AgentProviderDiagnosticRecord {
   ok: boolean;
@@ -975,8 +1026,8 @@ export async function confirmWorkflowDraft(draftId: string): Promise<WorkflowDra
   return toWorkflowDraftRecord(await request<ApiWorkflowDraft>(`/agent/workflow-drafts/${draftId}/confirm`, { method: "POST" }));
 }
 
-type ApiAgentRun = { id: string; user_request: string; status: string; final_answer?: string | null; data_availability?: string | null; failure_code?: string | null; failure_detail?: string | null; tool_calls?: Array<{ id: string; sequence: number; tool_name: string; arguments: Record<string, unknown>; result?: Record<string, unknown> | null; status: string; error_message?: string | null; }> };
-function toAgentRun(run: ApiAgentRun): AgentRunRecord { return { id: run.id, userRequest: run.user_request, status: run.status, finalAnswer: run.final_answer, dataAvailability: run.data_availability, failureCode: run.failure_code, failureDetail: run.failure_detail, toolCalls: (run.tool_calls ?? []).map(call => ({ id: call.id, sequence: call.sequence, toolName: call.tool_name, arguments: call.arguments, result: call.result, status: call.status, errorMessage: call.error_message })) }; }
+type ApiAgentRun = { citations?: AgentCitation[]; asset_manifest?: Array<{ asset_id: string; label: string }>; id: string; user_request: string; status: string; final_answer?: string | null; data_availability?: string | null; failure_code?: string | null; failure_detail?: string | null; tool_calls?: Array<{ id: string; sequence: number; tool_name: string; arguments: Record<string, unknown>; result?: Record<string, unknown> | null; status: string; error_message?: string | null; }> };
+function toAgentRun(run: ApiAgentRun): AgentRunRecord { return { id: run.id, userRequest: run.user_request, status: run.status, finalAnswer: run.final_answer, dataAvailability: run.data_availability, failureCode: run.failure_code, failureDetail: run.failure_detail, citations: run.citations ?? [], assetManifest: run.asset_manifest ?? [], toolCalls: (run.tool_calls ?? []).map(call => ({ id: call.id, sequence: call.sequence, toolName: call.tool_name, arguments: call.arguments, result: call.result, status: call.status, errorMessage: call.error_message })) }; }
 export async function fetchAgentStatus(): Promise<AgentStatusRecord> { return request<AgentStatusRecord>("/agent/status"); }
 export async function runAgentProviderDiagnostic(): Promise<AgentProviderDiagnosticRecord> { return request<AgentProviderDiagnosticRecord>("/agent/provider-diagnostic", { method: "POST" }); }
 export async function createAgentConversation(title: string): Promise<{ id: string }> { return request<{ id: string }>("/agent/conversations", { method: "POST", body: JSON.stringify({ title }) }); }
@@ -985,6 +1036,105 @@ export async function fetchAgentRuns(conversationId: string): Promise<AgentRunRe
   const runs = await request<ApiAgentRun[]>(`/agent/conversations/${conversationId}/runs`);
   const detailed = await Promise.all(runs.map(run => request<ApiAgentRun>(`/agent/conversations/${conversationId}/runs/${run.id}`)));
   return detailed.map(toAgentRun).reverse();
+}
+
+export function fetchAgentConversations(q = "", archived = false) {
+  return request<AgentConversationRecord[]>(`/agent/conversations?q=${encodeURIComponent(q)}&archived=${archived}`);
+}
+
+export function updateAgentConversation(id: string, changes: { title?: string; archived?: boolean }) {
+  return request<AgentConversationRecord>(`/agent/conversations/${encodeURIComponent(id)}`, {
+    method: "PATCH", body: JSON.stringify(changes),
+  });
+}
+
+export function getHostedConsent() {
+  return request<{ allowed: boolean; provider: string }>("/agent/hosted-consent");
+}
+
+export function setHostedConsent(allowed: boolean) {
+  return request<{ allowed: boolean; provider: string }>("/agent/hosted-consent", {
+    method: "PUT", body: JSON.stringify({ allowed }),
+  });
+}
+
+export function fetchResearchAssets() {
+  return request<AgentAsset[]>("/agent/research-assets");
+}
+
+export function uploadResearchAsset(file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  return request<AgentAsset>("/agent/research-assets", { method: "POST", body });
+}
+
+export function assetContentUrl(id: string, page?: number | null) {
+  return `${API_BASE}/agent/research-assets/${encodeURIComponent(id)}/content${page ? `#page=${page}` : ""}`;
+}
+
+export function reprocessResearchAsset(id: string) {
+  return request<AgentAsset>(`/agent/research-assets/${encodeURIComponent(id)}/reprocess`, { method: "POST" });
+}
+
+export function deleteResearchAsset(id: string) {
+  return request<void>(`/agent/research-assets/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function fetchChangeSets(conversation?: string) {
+  const filter = conversation ? `?conversation_id=${encodeURIComponent(conversation)}` : "";
+  return request<AgentChangeSet[]>(`/agent/change-sets${filter}`);
+}
+
+export function inspectLabForgeRecord(resource: string, id: string) {
+  return request<Record<string, unknown>>(`/records/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`);
+}
+
+export function fetchChangeSet(id: string) {
+  return request<AgentChangeSet>(`/agent/change-sets/${encodeURIComponent(id)}`);
+}
+
+export function decideChangeSet(id: string, decision: "confirm" | "reject") {
+  return request<AgentChangeSet>(`/agent/change-sets/${encodeURIComponent(id)}/${decision}`, { method: "POST" });
+}
+
+export async function streamAgentRun(
+  id: string,
+  payload: { message: string; asset_ids: string[]; web_mode: "auto" | "off" },
+  onStage: (label: string) => void,
+  onAnswer: (text: string) => void,
+  signal: AbortSignal,
+): Promise<AgentRunRecord> {
+  const response = await fetch(`${API_BASE}/agent/conversations/${encodeURIComponent(id)}/stream`, {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: JSON.stringify(payload), signal,
+  });
+  if (!response.ok || !response.body) {
+    throw new ApiRequestError("Could not start this assistant request.", response.status);
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) throw new Error("The assistant connection ended before a reply arrived. Reload the conversation or retry.");
+      pending += value;
+      let boundary = pending.indexOf("\n\n");
+      while (boundary !== -1) {
+        const frame = pending.slice(0, boundary);
+        pending = pending.slice(boundary + 2);
+        boundary = pending.indexOf("\n\n");
+        const [event, data] = frame.split("\n");
+        if (!data?.startsWith("data: ")) continue;
+        const payload = JSON.parse(data.slice(6));
+        if (event === "event: stage") onStage(payload.label);
+        if (event === "event: answer") onAnswer(payload.text);
+        if (event === "event: complete") return toAgentRun(payload as ApiAgentRun);
+        if (event === "event: error") throw new Error(payload.message);
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
 }
 
 type ApiNMRImportFormat = { entity_type: string; required_columns: string[]; optional_columns: string[]; list_separator?: string | null };

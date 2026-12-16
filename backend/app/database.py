@@ -37,6 +37,23 @@ def _apply_schema_updates() -> None:
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())
 
+    if "users" in tables:
+        user_columns = {column["name"] for column in inspector.get_columns("users")}
+        if "is_active" not in user_columns:
+            with engine.begin() as connection:
+                connection.execute(text("ALTER TABLE users ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT TRUE"))
+
+    for table, fields in {
+        "agent_conversations": {"archived": "BOOLEAN NOT NULL DEFAULT FALSE"},
+        "agent_runs": {"asset_manifest": "JSON NOT NULL DEFAULT '[]'", "citations": "JSON NOT NULL DEFAULT '[]'"},
+    }.items():
+        if table in tables:
+            existing = {column["name"] for column in inspector.get_columns(table)}
+            for column, ddl in fields.items():
+                if column not in existing:
+                    with engine.begin() as connection:
+                        connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+
     if "workflow_steps" in tables:
         columns = {column["name"] for column in inspector.get_columns("workflow_steps")}
         if "workflow_branch_id" not in columns:

@@ -1,35 +1,34 @@
 import { createBrowserRouter } from "react-router";
 import Root from "./Root";
 import HomePage from "./pages/HomePage";
-import WorkflowPage from "./pages/WorkflowPage";
-import StandardizedWorkflowsPage from "./pages/StandardizedWorkflowsPage";
-import ProjectsPage from "./pages/ProjectsPage";
 import ProfilePage from "./pages/ProfilePage";
 import CalculatorPage from "./pages/CalculatorPage";
 import DocsPage from "./pages/DocsPage";
 import TeamsPage from "./pages/TeamsPage";
 import AIModelPage from "./pages/AIModelPage";
 import WorkflowDraftsPage from "./pages/WorkflowDraftsPage";
-import ResearchAssistantPage from "./pages/ResearchAssistantPage";
-import NMRDataPage from "./pages/NMRDataPage";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     Component: Root,
+    HydrateFallback: () => "Loading LabForge…",
     children: [
       { index: true, Component: HomePage },
-      { path: "workflow", Component: WorkflowPage },
-      { path: "standardized-workflows", Component: StandardizedWorkflowsPage },
-      { path: "projects", Component: ProjectsPage },
+      { path: "workflow", lazy: async () => ({ Component: (await import("./pages/WorkflowPage")).default }) },
+      { path: "standardized-workflows", lazy: async () => ({ Component: (await import("./pages/StandardizedWorkflowsPage")).default }) },
+      { path: "projects", lazy: async () => ({ Component: (await import("./pages/ProjectsPage")).default }) },
       { path: "docs", Component: DocsPage },
       { path: "profile", Component: ProfilePage },
       { path: "calculator", Component: CalculatorPage },
       { path: "teams", Component: TeamsPage },
       { path: "ai-model", Component: AIModelPage },
       { path: "workflow-drafts", Component: WorkflowDraftsPage },
-      { path: "assistant", Component: ResearchAssistantPage },
-      { path: "nmr-data", Component: NMRDataPage },
+      { path: "assistant", lazy: async () => ({ Component: (await import("./pages/ResearchAssistantPage")).default }) },
+      { path: "change-review", lazy: async () => ({ Component: (await import("./pages/ChangeReviewPage")).default }) },
+      { path: "research-library", lazy: async () => ({ Component: (await import("./pages/ResearchLibraryPage")).default }) },
+      { path: "records/:kind/:id", lazy: async () => ({ Component: (await import("./pages/LabForgeRecordPage")).default }) },
+      { path: "nmr-data", lazy: async () => ({ Component: (await import("./pages/NMRDataPage")).default }) },
     ],
   },
 ]);

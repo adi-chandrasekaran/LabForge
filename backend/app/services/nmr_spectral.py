@@ -11,6 +11,7 @@ from ..models import Assignment, ChemicalShift, Experiment, Peak, Residue, Sampl
 from ..schemas import AssignmentCreate, ChemicalShiftCreate, PeakCreate, SpectrumCreate
 from ..sync import record_local_change
 from . import nmr_domain
+from .transactions import save_changes
 
 
 def _id(prefix: str) -> str: return f"{prefix}-{uuid4().hex[:12]}"
@@ -40,13 +41,13 @@ def list_spectra(db: Session, user: User, sample_id: Optional[str] = None) -> li
 def create_spectrum(db: Session, user: User, payload: SpectrumCreate) -> Spectrum:
     _validate_spectrum_refs(db, user, payload)
     spectrum = Spectrum(id=_id("spectrum"), lab_id=user.lab_id, owner_id=user.id, **payload.model_dump())
-    db.add(spectrum); record_local_change(db, "nmr.spectrum.create"); db.commit(); db.refresh(spectrum); return spectrum
+    db.add(spectrum); record_local_change(db, "nmr.spectrum.create"); save_changes(db); db.refresh(spectrum); return spectrum
 
 
 def update_spectrum(db: Session, user: User, spectrum_id: str, payload: SpectrumCreate) -> Spectrum:
     spectrum = get_spectrum(db, user, spectrum_id); _owner(spectrum, user); _validate_spectrum_refs(db, user, payload)
     for key, value in payload.model_dump().items(): setattr(spectrum, key, value)
-    record_local_change(db, "nmr.spectrum.update"); db.commit(); db.refresh(spectrum); return spectrum
+    record_local_change(db, "nmr.spectrum.update"); save_changes(db); db.refresh(spectrum); return spectrum
 
 
 def delete_spectrum(db: Session, user: User, spectrum_id: str) -> None:
@@ -54,7 +55,7 @@ def delete_spectrum(db: Session, user: User, spectrum_id: str) -> None:
     peak_ids = list(db.scalars(select(Peak.id).where(Peak.spectrum_id == spectrum.id)))
     db.execute(delete(ChemicalShift).where(ChemicalShift.spectrum_id == spectrum.id))
     if peak_ids: db.execute(delete(Assignment).where(Assignment.peak_id.in_(peak_ids)))
-    db.delete(spectrum); record_local_change(db, "nmr.spectrum.delete"); db.commit()
+    db.delete(spectrum); record_local_change(db, "nmr.spectrum.delete"); save_changes(db)
 
 
 def peak_count(db: Session, spectrum_id: str) -> int:
@@ -81,19 +82,19 @@ def validate_peak_create(db: Session, user: User, payload: PeakCreate) -> Spectr
 
 def create_peak(db: Session, user: User, payload: PeakCreate) -> Peak:
     validate_peak_create(db, user, payload); peak = Peak(id=_id("peak"), **payload.model_dump()); db.add(peak)
-    record_local_change(db, "nmr.peak.create"); db.commit(); db.refresh(peak); return peak
+    record_local_change(db, "nmr.peak.create"); save_changes(db); db.refresh(peak); return peak
 
 
 def update_peak(db: Session, user: User, peak_id: str, payload: PeakCreate) -> Peak:
     peak = get_peak(db, user, peak_id); _owner(get_spectrum(db, user, peak.spectrum_id), user); validate_peak_create(db, user, payload)
     for key, value in payload.model_dump().items(): setattr(peak, key, value)
-    record_local_change(db, "nmr.peak.update"); db.commit(); db.refresh(peak); return peak
+    record_local_change(db, "nmr.peak.update"); save_changes(db); db.refresh(peak); return peak
 
 
 def delete_peak(db: Session, user: User, peak_id: str) -> None:
     peak = get_peak(db, user, peak_id); _owner(get_spectrum(db, user, peak.spectrum_id), user)
     db.execute(delete(ChemicalShift).where(ChemicalShift.peak_id == peak.id)); db.delete(peak)
-    record_local_change(db, "nmr.peak.delete"); db.commit()
+    record_local_change(db, "nmr.peak.delete"); save_changes(db)
 
 
 def assignment_count(db: Session, peak_id: str) -> int:
@@ -116,18 +117,18 @@ def validate_assignment_create(db: Session, user: User, payload: AssignmentCreat
 
 def create_assignment(db: Session, user: User, payload: AssignmentCreate) -> Assignment:
     validate_assignment_create(db, user, payload); item = Assignment(id=_id("assignment"), **payload.model_dump()); db.add(item)
-    record_local_change(db, "nmr.assignment.create"); db.commit(); db.refresh(item); return item
+    record_local_change(db, "nmr.assignment.create"); save_changes(db); db.refresh(item); return item
 
 
 def update_assignment(db: Session, user: User, assignment_id: str, payload: AssignmentCreate) -> Assignment:
     item = get_assignment(db, user, assignment_id); original_peak = get_peak(db, user, item.peak_id); _owner(get_spectrum(db, user, original_peak.spectrum_id), user); validate_assignment_create(db, user, payload)
     for key, value in payload.model_dump().items(): setattr(item, key, value)
-    record_local_change(db, "nmr.assignment.update"); db.commit(); db.refresh(item); return item
+    record_local_change(db, "nmr.assignment.update"); save_changes(db); db.refresh(item); return item
 
 
 def delete_assignment(db: Session, user: User, assignment_id: str) -> None:
     item = get_assignment(db, user, assignment_id); peak = get_peak(db, user, item.peak_id); _owner(get_spectrum(db, user, peak.spectrum_id), user); db.delete(item)
-    record_local_change(db, "nmr.assignment.delete"); db.commit()
+    record_local_change(db, "nmr.assignment.delete"); save_changes(db)
 
 
 def get_shift(db: Session, user: User, shift_id: str) -> ChemicalShift:
@@ -152,15 +153,15 @@ def validate_shift_create(db: Session, user: User, payload: ChemicalShiftCreate,
 
 def create_shift(db: Session, user: User, payload: ChemicalShiftCreate) -> ChemicalShift:
     validate_shift_create(db, user, payload); item = ChemicalShift(id=_id("shift"), **payload.model_dump()); db.add(item)
-    record_local_change(db, "nmr.chemical_shift.create"); db.commit(); db.refresh(item); return item
+    record_local_change(db, "nmr.chemical_shift.create"); save_changes(db); db.refresh(item); return item
 
 
 def update_shift(db: Session, user: User, shift_id: str, payload: ChemicalShiftCreate) -> ChemicalShift:
     item = get_shift(db, user, shift_id); _owner(get_spectrum(db, user, item.spectrum_id), user); validate_shift_create(db, user, payload, item.id)
     for key, value in payload.model_dump().items(): setattr(item, key, value)
-    record_local_change(db, "nmr.chemical_shift.update"); db.commit(); db.refresh(item); return item
+    record_local_change(db, "nmr.chemical_shift.update"); save_changes(db); db.refresh(item); return item
 
 
 def delete_shift(db: Session, user: User, shift_id: str) -> None:
     item = get_shift(db, user, shift_id); _owner(get_spectrum(db, user, item.spectrum_id), user); db.delete(item)
-    record_local_change(db, "nmr.chemical_shift.delete"); db.commit()
+    record_local_change(db, "nmr.chemical_shift.delete"); save_changes(db)

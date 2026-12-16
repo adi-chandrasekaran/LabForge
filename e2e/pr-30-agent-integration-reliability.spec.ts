@@ -46,7 +46,7 @@ test("restores the latest conversation and its ordered evidence audit", async ({
 
   await expect(page.getByText("M1 has a stored 1H shift of 8.12 ppm.")).toBeVisible();
   await page.getByText("Evidence and tool audit (1)").click();
-  await expect(page.getByText("get_residue_shifts", { exact: false })).toBeVisible();
+  await expect(page.getByText("get_residue_shifts · completed", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "New conversation" }).click();
   await expect(page.getByText("Try an evidence-backed NMR question:")).toBeVisible();

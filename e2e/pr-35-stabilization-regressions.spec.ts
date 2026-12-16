@@ -28,7 +28,7 @@ test("a successful provider retest immediately enables the assistant", async ({ 
   await page.getByRole("button", { name: "Test provider connection" }).click();
 
   await expect(page.getByText("Provider ready")).toBeVisible();
-  await expect(page.getByText("ollama · ready")).toBeVisible();
+  await expect(page.getByText("Provider connected", { exact: true })).toBeVisible();
   await expect(ask).toBeEnabled();
 });
 
