@@ -702,7 +702,7 @@ function EditStepModal({
         <button onClick={onClose}><X size={16} /></button>
       </div>
       <div className="space-y-3 overflow-y-auto pb-20">
-        <input className="w-full rounded border border-[#007a6c] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.label} onChange={(event) => setStep({ ...step, label: event.target.value })} />
+        <input aria-label="Edit step name" className="w-full rounded border border-[#007a6c] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.label} onChange={(event) => setStep({ ...step, label: event.target.value })} />
         <input className="w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.sublabel ?? ""} onChange={(event) => setStep({ ...step, sublabel: event.target.value })} placeholder="Sublabel" />
         <div className="grid grid-cols-2 gap-2">
           <select className="rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.status} onChange={(event) => setStep({ ...step, status: event.target.value as StepStatus })}>
@@ -783,6 +783,15 @@ export default function WorkflowPage() {
   const [standardizeTarget, setStandardizeTarget] = useState<WorkflowRecord | null>(null);
   const [typeCreateOpen, setTypeCreateOpen] = useState(false);
   const [batchCreateOpen, setBatchCreateOpen] = useState(false);
+
+  async function saveChange(action: () => Promise<void>) {
+    setError("");
+    try {
+      await action();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not save the workflow change.");
+    }
+  }
 
   async function loadData() {
     try {
@@ -882,6 +891,7 @@ export default function WorkflowPage() {
           })
         : await createWorkflowBranch(target.workflowId, target.anchorStepId, label);
     await replaceWorkflowSteps(target.workflowId, steps);
+    setExpanded((current) => new Set(current).add(target.anchorStepId));
     await loadData();
     setBranchTarget(null);
   }
@@ -950,12 +960,12 @@ export default function WorkflowPage() {
             <p className="mt-2 text-sm text-[#52657f]">{selectedProject?.description ?? "Select a project to edit its workflow."}</p>
           </div>
           {selectedProject && selectedWorkflow && selectedWorkflow.steps.length === 0 ? (
-            <button className="rounded bg-[#00c9a7] px-4 py-3 text-xs font-bold uppercase text-[#080c12]" onClick={() => void startBlankWorkflow(selectedProject)}>
+            <button className="rounded bg-[#00c9a7] px-4 py-3 text-xs font-bold uppercase text-[#080c12]" onClick={() => void saveChange(() => startBlankWorkflow(selectedProject))}>
               Create blank workflow
             </button>
           ) : null}
         </div>
-        {error ? <div className="mb-6 rounded border border-red-500/40 bg-red-950/30 p-4 text-sm text-red-200">{error}</div> : null}
+        {error ? <div role="alert" className="fixed bottom-5 left-5 z-[60] max-w-sm rounded border border-red-500/40 bg-red-950 p-4 text-sm text-red-200">{error}</div> : null}
         <div className="mt-8">
           {selectedWorkflow ? (
             <WorkflowColumn
@@ -980,20 +990,20 @@ export default function WorkflowPage() {
           ) : <div className="rounded border border-dashed border-[#1b2633] p-8 text-center text-sm text-[#52657f]">Create a batch to start authoring a workflow.</div>}
         </div>
       </div>
-      <AddStepModal target={addTarget} standardized={standardized} onClose={() => setAddTarget(null)} onSubmit={(target, payload) => void handleAdd(target, payload)} />
-      <BranchModal target={branchTarget} standardized={standardized} onClose={() => setBranchTarget(null)} onSubmit={(target, payload) => void handleBranch(target, payload)} />
-      <AddBranchStepModal target={branchStepTarget} onClose={() => setBranchStepTarget(null)} onSubmit={(target, step) => void handleAddBranchStep(target, step)} />
-      <EditStepModal editing={editing} onClose={() => setEditing(null)} onSave={(workflowId, step) => void handleSaveStep(workflowId, step)} />
-      <StandardizeModal workflow={standardizeTarget} onClose={() => setStandardizeTarget(null)} onSubmit={(workflow, title, description, tags) => void handleStandardize(workflow, title, description, tags)} />
+      <AddStepModal target={addTarget} standardized={standardized} onClose={() => setAddTarget(null)} onSubmit={(target, payload) => void saveChange(() => handleAdd(target, payload))} />
+      <BranchModal target={branchTarget} standardized={standardized} onClose={() => setBranchTarget(null)} onSubmit={(target, payload) => void saveChange(() => handleBranch(target, payload))} />
+      <AddBranchStepModal target={branchStepTarget} onClose={() => setBranchStepTarget(null)} onSubmit={(target, step) => void saveChange(() => handleAddBranchStep(target, step))} />
+      <EditStepModal editing={editing} onClose={() => setEditing(null)} onSave={(workflowId, step) => void saveChange(() => handleSaveStep(workflowId, step))} />
+      <StandardizeModal workflow={standardizeTarget} onClose={() => setStandardizeTarget(null)} onSubmit={(workflow, title, description, tags) => void saveChange(() => handleStandardize(workflow, title, description, tags))} />
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Confirm delete"
         description={`Are you sure you want to delete ${deleteTarget?.label ?? "this item"}? This cannot be undone.`}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        onConfirm={() => void handleDelete()}
+        onConfirm={() => void saveChange(() => handleDelete())}
       />
-      <TypeCreateModal open={typeCreateOpen} onClose={() => setTypeCreateOpen(false)} onSubmit={(payload) => void createType(payload)} />
-      <BatchCreateModal open={batchCreateOpen} standardized={standardized} onClose={() => setBatchCreateOpen(false)} onSubmit={(payload) => void createBatch(payload)} />
+      <TypeCreateModal open={typeCreateOpen} onClose={() => setTypeCreateOpen(false)} onSubmit={(payload) => void saveChange(() => createType(payload))} />
+      <BatchCreateModal open={batchCreateOpen} standardized={standardized} onClose={() => setBatchCreateOpen(false)} onSubmit={(payload) => void saveChange(() => createBatch(payload))} />
     </main>
   );
 }

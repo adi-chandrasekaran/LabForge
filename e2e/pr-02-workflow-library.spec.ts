@@ -1,44 +1,41 @@
 import { expect, test } from '@playwright/test'
 
-test('PR 2 workflow library demo persists add, edit, and branch actions', async ({ page, request }) => {
+test('PR 2 workflow library demo persists add, edit, and branch actions', async ({ page }) => {
   const stamp = Date.now()
   const stepName = `PR2 Demo Step ${stamp}`
   const editedStepName = `${stepName} Edited`
   const branchLabel = `PR2 Branch ${stamp}`
 
+  const openBatch = async () => {
+    await page.getByTestId('workflow-type-project-anc2').click()
+    await page.getByTestId('workflow-batch-workflow-anc2-batch-1').click()
+  }
+
   await page.goto('/workflow')
-  await expect(page.getByText('ANC2 Purification Strategies')).toBeVisible()
-  await expect(page.getByText('Dialysis').first()).toBeVisible()
+  await openBatch()
+  const anchor = page.getByTestId('workflow-step-b1-05')
+  await anchor.hover()
+  await anchor.locator('..').getByTitle('Add step', { exact: true }).click()
+  await page.getByTestId('step-label-input').fill(stepName)
+  await page.getByRole('button', { name: 'Insert step' }).click()
 
-  await page.getByTestId('step-connector-b1-05').hover()
-  await page.getByTestId('add-step-b1-05').click()
-  await page.getByTestId('step-name-input').fill(stepName)
-  await page.getByTestId('confirm-add-step').click()
-  await expect(page.getByText(stepName)).toBeVisible()
+  const inserted = page.locator('[data-testid^="workflow-step-"]').filter({ hasText: stepName })
+  await inserted.hover()
+  await inserted.getByTitle('Edit step').click()
+  await page.getByLabel('Edit step name').fill(editedStepName)
+  await page.getByRole('button', { name: 'Save step' }).click()
 
-  await page.getByLabel(`Edit ${stepName}`).click({ force: true })
-  const labelInputs = page.locator('input').filter({ hasDisplayValue: stepName })
-  await labelInputs.first().fill(editedStepName)
-  await page.getByTestId('save-step').click()
-  await expect(page.getByText(editedStepName)).toBeVisible()
-
-  const workflows = await request.get('http://127.0.0.1:8017/api/v1/workflows')
-  const workflowList = await workflows.json()
-  const batch1Workflow = workflowList.find((workflow: { title: string }) => workflow.title === 'ANC2 Batch 1')
-  const insertedStep = batch1Workflow?.steps.find((step: { label: string }) => step.label === editedStepName)
-  expect(insertedStep?.id).toBeTruthy()
-
-  const branchTrackActions = page.locator('[data-testid^="add-branch-step-"]')
-  const branchTrackCountBefore = await branchTrackActions.count()
-  await page.getByTestId(`step-connector-${insertedStep.id}`).hover()
-  await page.getByTestId(`add-branch-${insertedStep.id}`).click()
-  await page.getByTestId('branch-label-input').fill(branchLabel)
-  await page.getByTestId('confirm-add-branch').click()
-  await expect(branchTrackActions).toHaveCount(branchTrackCountBefore + 1)
-  await expect(page.getByText(branchLabel, { exact: true })).toBeVisible()
+  const edited = page.locator('[data-testid^="workflow-step-"]').filter({ hasText: editedStepName })
+  await edited.hover()
+  await edited.locator('..').getByTitle('Diverge branch').click()
+  await page.getByTestId('branch-source').selectOption('manual')
+  await page.getByPlaceholder('Troubleshooting branch').fill(branchLabel)
+  await page.getByRole('button', { name: 'Create branch' }).click()
+  const branch = page.getByText('Branch: ' + branchLabel, { exact: true })
+  await expect(branch).toBeVisible()
 
   await page.reload()
-  await expect(page.getByText(editedStepName).first()).toBeVisible()
-  await expect(branchTrackActions).toHaveCount(branchTrackCountBefore + 1)
-  await expect(page.getByText(branchLabel, { exact: true })).toBeVisible()
+  await openBatch()
+  await edited.click()
+  await expect(branch).toBeVisible()
 })

@@ -61,7 +61,7 @@ test('blank experimental workflow can be authored with detailed steps and branch
   await expect(page.getByText('Check antibiotic plate')).toBeVisible()
 
   await page.reload()
-  await page.getByRole('button', { name: projectName }).click()
+  await page.locator('[data-testid^=workflow-type-project-]').filter({ hasText: projectName }).click()
   const persistedStarterStep = page.locator('[data-testid^="workflow-step-"]').filter({ hasText: 'Prepare starter culture' }).first()
   await expect(persistedStarterStep).toBeVisible()
   await persistedStarterStep.click()

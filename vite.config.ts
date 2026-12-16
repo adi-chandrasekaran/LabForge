@@ -5,6 +5,11 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url))
+const apiProxy = {
+  '/api/v1': {
+    target: process.env.LABFORGE_API_TARGET || 'http://127.0.0.1:8000',
+  },
+}
 
 function figmaAssetResolver() {
   return {
@@ -19,6 +24,8 @@ function figmaAssetResolver() {
 }
 
 export default defineConfig({
+  server: { proxy: apiProxy },
+  preview: { proxy: apiProxy },
   plugins: [
     figmaAssetResolver(),
     // The React and Tailwind plugins are both required for Make, even if

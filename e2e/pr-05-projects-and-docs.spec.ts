@@ -32,6 +32,6 @@ test('PR 5 demo loads persisted home/profile/projects/docs data', async ({ page 
 
   await page.goto('/docs')
   await expect(page.getByRole('heading', { name: 'Documentation' })).toBeVisible()
-  await page.getByText('Workflow Library').click()
-  await expect(page.getByText('ANC2 Batch 1 and Batch 2 are the reference workflows')).toBeVisible()
+  await page.getByRole('button', { name: 'Experimental Workflows' }).click()
+  await expect(page.getByText('What Works Now', { exact: false })).toBeVisible()
 })
