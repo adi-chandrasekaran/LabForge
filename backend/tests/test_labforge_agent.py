@@ -428,3 +428,33 @@ def test_invalid_gemini_progress_reply_uses_both_scoped_workflows_and_audits_evi
     assert "Both batches are complete." not in answer
     assert run["evidence_tool_call_ids"] == [call["id"] for call in run["tool_calls"]]
     assert len(requests) == 2
+
+
+def test_invalid_hsqc_inventory_reply_uses_the_empty_spectrum_lookup(client, monkeypatch):
+    from backend.app.config import get_settings
+
+    monkeypatch.setenv("NMR_LAB_GEMINI_API_KEY", "synthetic-inventory-key")
+    get_settings.cache_clear()
+    requests = []
+
+    def generate_content(**request):
+        requests.append(request)
+        if len(requests) == 1:
+            calls = [SimpleNamespace(id="spectra", name="list_spectra", args={})]
+            return SimpleNamespace(response_id="lookup", candidates=[], function_calls=calls, text="")
+        return SimpleNamespace(response_id="invalid-text", candidates=[], function_calls=[], text="Malformed model reply")
+
+    monkeypatch.setattr("google.genai.Client", lambda **_: SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
+    client.put(f"{API}/hosted-consent", json={"allowed": True})
+    conversation = client.post(f"{API}/conversations", json={}).json()
+    response = client.post(f"{API}/conversations/{conversation['id']}/runs", json={
+        "message": "List my stored HSQC spectra and summarize their acquisition metadata.",
+    })
+    assert response.status_code == 200, response.text
+    run = response.json()
+    assert run["status"] == "completed"
+    assert "No stored HSQC spectra" in run["final_answer"]
+    assert "no acquisition metadata" in run["final_answer"]
+    assert run["citations"][0]["tool_call_id"] == run["tool_calls"][0]["id"]
+    assert run["tool_calls"][0]["result"]["data"] == []
+    assert len(requests) == 2

@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from .agent_tools import TOOL_REGISTRY
-from .agent_presenter import format_project_progress, format_tool_evidence
+from .agent_presenter import format_project_progress, format_spectrum_inventory, format_tool_evidence
 from .config import Settings, get_settings
 from .models import AgentConversation, AgentRun, AgentToolCall, User
 from .services import research_assets
@@ -1169,19 +1169,27 @@ def _answer_for_reviewable_change(run: AgentRun) -> AgentFinalAnswer | None:
     return None
 
 
+def _can_summarize_notebook_reads(run: AgentRun, request: str) -> bool:
+    mutations = r"^(?:please\s+)?(?:add|archive|change|create|delete|edit|log|mark|record|remove|set|update)\b"
+    other_tools = {"propose_change_set", "web_research", "search_research_library"}
+    return not (run.asset_manifest or re.match(mutations, request) or any(call.tool_name in other_tools for call in run.tool_calls))
+
+
+def _successful_tool_calls(run: AgentRun) -> list[AgentToolCall]:
+    return [
+        call for call in sorted(run.tool_calls, key=lambda call: call.sequence)
+        if call.status == "completed" and call.result and call.result.get("ok")
+    ]
+
+
 def _answer_for_project_progress(run: AgentRun) -> AgentFinalAnswer | None:
     request = run.user_request.casefold().strip()
     if not re.search(r"\b(?:progress|status|how far|how much is left)\b", request):
         return None
-    if run.asset_manifest or re.match(r"^(?:please\s+)?(?:update|change|set|mark|record|log|edit)\b", request):
-        return None
-    if any(call.tool_name in {"propose_change_set", "web_research", "search_research_library"} for call in run.tool_calls):
+    if not _can_summarize_notebook_reads(run, request):
         return None
 
-    successful = [
-        call for call in sorted(run.tool_calls, key=lambda call: call.sequence)
-        if call.status == "completed" and call.result and call.result.get("ok")
-    ]
+    successful = _successful_tool_calls(run)
     workflow_calls = {
         call.arguments["project_id"]: call
         for call in successful if call.tool_name == "list_workflows" and call.arguments.get("project_id")
@@ -1219,7 +1227,41 @@ def _answer_for_project_progress(run: AgentRun) -> AgentFinalAnswer | None:
     )
 
 
+def _answer_for_spectrum_inventory(run: AgentRun) -> AgentFinalAnswer | None:
+    request = run.user_request.casefold().strip()
+    if not re.search(r"\b(?:list|show|which|stored|summari[sz]e|metadata)\b", request):
+        return None
+    if not re.search(r"\b(?:spectrum|spectra|hsqc)\b", request):
+        return None
+    if re.search(r"\b(?:compare|comparison|csp|perturbation|peaks?|assignments?|shifts?)\b", request):
+        return None
+    if not _can_summarize_notebook_reads(run, request):
+        return None
+
+    calls = [call for call in _successful_tool_calls(run) if call.tool_name == "list_spectra"]
+    if len(calls) != 1 or not isinstance(calls[0].result["data"], list):
+        return None
+    call = calls[0]
+    spectra = _record_list([call.result["data"]])
+    if not spectra and call.result["data"]:
+        return None
+    experiment_type = "HSQC" if re.search(r"\bhsqc\b", request) else None
+    if experiment_type:
+        spectra = [
+            spectrum for spectrum in spectra
+            if re.search(r"\bhsqc\b", (spectrum.get("experiment_type") or "").casefold())
+        ]
+    return AgentFinalAnswer(
+        answer=format_spectrum_inventory(spectra, experiment_type),
+        data_availability="retrieved",
+        evidence_tool_call_ids=[call.id],
+    )
+
+
 def _finalize_gemini_answer(run: AgentRun, provider: GeminiResearchAssistant, output: str) -> AgentFinalAnswer:
+    inventory = _answer_for_spectrum_inventory(run)
+    if inventory is not None:
+        return inventory
     try:
         return _validate_final_answer(run, output)
     except AgentExecutionException:

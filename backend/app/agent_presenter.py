@@ -71,6 +71,13 @@ def format_project_progress(workflows: list[dict[str, Any]], experiments: list[d
     return "\n\n".join(lines)
 
 
+def format_spectrum_inventory(records: list[dict[str, Any]], experiment_type: str | None = None) -> str:
+    if not records:
+        kind = f"{experiment_type} " if experiment_type else ""
+        return f"No stored {kind}spectra matched this lookup. There is no acquisition metadata to summarize."
+    return _format_records("list_spectra", records)
+
+
 def _format_records(tool_name: str, data: Any) -> str:
     records = _items(data)
     if not records:
@@ -104,7 +111,20 @@ def _format_records(tool_name: str, data: Any) -> str:
         lines = [f"- {item.get('name', 'Unnamed ligand')} — identifier: {_value(item.get('identifier'))}; formula: {_value(item.get('molecular_formula'))}" for item in records]
         return "\n".join([_heading("ligand", len(records)), *lines])
     if tool_name in {"get_spectrum", "list_spectra"}:
-        lines = [f"- {item.get('name', 'Unnamed spectrum')} — {_value(item.get('experiment_type'))}; nuclei: {_value(item.get('nuclei'))}; {item.get('peak_count', 0)} peaks" for item in records]
+        lines = []
+        for item in records:
+            frequency = item.get("spectrometer_frequency_mhz")
+            temperature = item.get("temperature_k")
+            details = [
+                _value(item.get("experiment_type")),
+                f"nuclei: {_value(item.get('nuclei'))}",
+                f"{item.get('peak_count', 0)} peaks",
+            ]
+            if frequency is not None:
+                details.append(f"{frequency:g} MHz")
+            if temperature is not None:
+                details.append(f"{temperature:g} K")
+            lines.append(f"- {item.get('name', 'Unnamed spectrum')} — " + ", ".join(details))
         return "\n".join([_heading("spectrum", len(records)), *lines])
     if tool_name in {"get_peak", "list_peaks"}:
         lines = [f"- {item.get('label') or item.get('id', 'Unlabelled peak')} — {_value(item.get('positions_ppm'))} ppm; {item.get('assignment_count', 0)} assignments" for item in records]

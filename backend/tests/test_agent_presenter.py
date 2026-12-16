@@ -1,4 +1,4 @@
-from backend.app.agent_presenter import format_project_progress, format_tool_evidence
+from backend.app.agent_presenter import format_project_progress, format_spectrum_inventory, format_tool_evidence
 
 
 def test_formats_projects_without_internal_record_noise() -> None:
@@ -29,7 +29,7 @@ def test_formats_nmr_records_with_scientific_units() -> None:
         {"tool_name": "get_residue_shifts", "data": [{"atom_name": "H", "nucleus": "1H", "value_ppm": 8.12}]},
     ])
 
-    assert "ANC2 reference — HSQC; nuclei: 1H, 15N; 42 peaks" in answer
+    assert "ANC2 reference — HSQC, nuclei: 1H, 15N, 42 peaks" in answer
     assert "H (1H): 8.12 ppm" in answer
 
 
@@ -76,3 +76,16 @@ def test_project_progress_uses_the_latest_run_per_workflow():
     assert "Earlier run" not in answer and "Template step" not in answer
     assert "**Second batch**\n0 of 1 steps complete" in answer
     assert "No experiment run is recorded for this workflow" in answer
+
+
+def test_spectrum_inventory_reports_absence_and_preserves_acquisition_units():
+    empty = format_spectrum_inventory([], "HSQC")
+    recorded = format_spectrum_inventory([{
+        "name": "Reference acquisition", "experiment_type": "HSQC", "nuclei": ["1H", "15N"],
+        "spectrometer_frequency_mhz": 600.13, "temperature_k": 298.15, "peak_count": 42,
+    }])
+
+    assert empty == "No stored HSQC spectra matched this lookup. There is no acquisition metadata to summarize."
+    assert "600.13 MHz" in recorded
+    assert "298.15 K" in recorded
+    assert "1H, 15N" in recorded
