@@ -52,6 +52,8 @@ class User(Base):
     lab_id: Mapped[str] = mapped_column(String, default="local-lab")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    is_active: Mapped[bool] = mapped_column(default=True, server_default="1")
+
     agent_conversations: Mapped[list["AgentConversation"]] = relationship(back_populates="owner")
 
 
@@ -436,6 +438,8 @@ class AgentConversation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
+    archived: Mapped[bool] = mapped_column(default=False, server_default="0")
+
     owner: Mapped[User] = relationship(back_populates="agent_conversations")
     runs: Mapped[list["AgentRun"]] = relationship(back_populates="conversation", cascade="all, delete-orphan")
 
@@ -452,6 +456,8 @@ class AgentRun(Base):
     final_answer: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     data_availability: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     evidence_tool_call_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    asset_manifest: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    citations: Mapped[list[dict]] = mapped_column(JSON, default=list)
     provider_response_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     failure_code: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     failure_detail: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -499,3 +505,79 @@ class AgentWorkflowDraft(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgentChangeSet(Base):
+    __tablename__ = "agent_change_sets"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    lab_id: Mapped[str] = mapped_column(String, index=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("agent_runs.id"), unique=True)
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("agent_conversations.id"), index=True)
+    summary: Mapped[str] = mapped_column(String)
+    notes: Mapped[list[str]] = mapped_column(JSON, default=list)
+    evidence: Mapped[list[str]] = mapped_column(JSON, default=list)
+    resource_version: Mapped[str] = mapped_column(String)
+    status: Mapped[str] = mapped_column(String, default="pending")
+    failure_detail: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reviewer_id: Mapped[Optional[str]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    operations: Mapped[list["AgentChangeOperation"]] = relationship(
+        order_by="AgentChangeOperation.position", cascade="all, delete-orphan",
+    )
+
+
+class AgentChangeOperation(Base):
+    __tablename__ = "agent_change_operations"
+
+    change_set_id: Mapped[str] = mapped_column(ForeignKey("agent_change_sets.id"), primary_key=True)
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    specification: Mapped[dict] = mapped_column(JSON)
+    preview: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+
+
+class ResearchAsset(Base):
+    __tablename__ = "research_assets"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    lab_id: Mapped[str] = mapped_column(String, index=True)
+    label: Mapped[str] = mapped_column(String)
+    content_type: Mapped[str] = mapped_column(String)
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    checksum: Mapped[str] = mapped_column(String)
+    storage_backend: Mapped[str] = mapped_column(String)
+    local_path: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    status: Mapped[str] = mapped_column(String, default="ready")
+    failure_detail: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    page_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    chunks: Mapped[list["ResearchAssetChunk"]] = relationship(
+        order_by="ResearchAssetChunk.page", cascade="all, delete-orphan",
+    )
+
+
+class ResearchAssetChunk(Base):
+    __tablename__ = "research_asset_chunks"
+
+    asset_id: Mapped[str] = mapped_column(ForeignKey("research_assets.id"), primary_key=True)
+    page: Mapped[int] = mapped_column(Integer, primary_key=True)
+    extracted_text: Mapped[str] = mapped_column(Text)
+    needs_visual_analysis: Mapped[bool] = mapped_column()
+
+
+class AgentHostedConsent(Base):
+    __tablename__ = "agent_hosted_consent"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    provider: Mapped[str] = mapped_column(String, primary_key=True)
+    allowed: Mapped[bool] = mapped_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

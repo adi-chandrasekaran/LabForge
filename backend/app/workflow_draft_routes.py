@@ -13,7 +13,7 @@ from .database import get_db
 from .deps import get_current_user
 from .models import AgentConversation, AgentRun, AgentWorkflowDraft, User, Workflow, WorkflowBranch, WorkflowMember, WorkflowStep
 from .sync import record_local_change
-from .workflow_routes import _assert_project_exists, _assert_standardized_workflow_has_type, _get_branch, _get_step, _get_workflow, _replace_workflow_members, _serialize_workflow, _upsert_workflow_owner_membership, _new_id
+from .services.workflows import _assert_project_exists, _assert_standardized_workflow_has_type, _get_branch, _get_step, _get_workflow, _replace_workflow_members, _serialize_workflow, _upsert_workflow_owner_membership, _new_id
 from .schemas import WorkflowCreate, WorkflowStepCreate, WorkflowStepUpdate, WorkflowStepReorderRequest, WorkflowBranchCreate, WorkflowUpdate
 
 router = APIRouter(prefix="/api/v1/agent/workflow-drafts", tags=["agent-workflow-drafts"])

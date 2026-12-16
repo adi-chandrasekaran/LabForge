@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from .deps import get_or_create_mock_user
 from .models import Experiment, ExperimentStepRun, ExperimentWorkflowRun, Project, Workflow
-from .project_routes import serialize_project
+from .services.projects import serialize_project
 from .schemas import ActivityItemRead, HomeSummaryRead, ProfileSummaryRead, UserRead
 
 

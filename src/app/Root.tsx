@@ -2,7 +2,7 @@ import { Link, useLocation, Outlet } from "react-router";
 import { useEffect, useState } from "react";
 import {
   Home, FolderOpen, GitBranch, Calculator, User,
-  Users, BrainCircuit, FlaskConical, ChevronRight, BookOpen, RefreshCcw, ClipboardCheck, Bot, Database,
+  Users, BrainCircuit, FlaskConical, ChevronRight, BookOpen, RefreshCcw, ClipboardCheck, Bot, Database, Library,
 } from "lucide-react";
 import {
   fetchCurrentUser,
@@ -17,8 +17,9 @@ const NAV = [
   { path: "/", label: "HOME", icon: Home },
   { path: "/projects", label: "PROJECTS", icon: FolderOpen },
   { path: "/workflow", label: "WORKFLOW", icon: GitBranch },
-  { path: "/workflow-drafts", label: "DRAFT REVIEWS", icon: ClipboardCheck },
   { path: "/assistant", label: "ASSISTANT", icon: Bot },
+  { path: "/change-review", label: "CHANGE REVIEW", icon: ClipboardCheck },
+  { path: "/research-library", label: "RESEARCH LIBRARY", icon: Library },
   { path: "/nmr-data", label: "NMR DATA", icon: Database },
   { path: "/standardized-workflows", label: "STANDARDIZED", icon: BookOpen },
   { path: "/calculator", label: "CALCULATOR", icon: Calculator },
@@ -117,11 +118,11 @@ export default function Root() {
       style={{ fontFamily: "'JetBrains Mono', monospace" }}
     >
       {/* Sidebar */}
-      <aside className="w-52 flex-shrink-0 border-r border-border bg-card flex flex-col">
+      <aside className="w-14 md:w-52 flex-shrink-0 border-r border-border bg-card flex flex-col">
         {/* Logo */}
         <div className="px-4 py-4 border-b border-border flex items-center gap-2">
           <FlaskConical className="w-4 h-4 text-[#00c9a7]" />
-          <div>
+          <div className="hidden md:block">
             <div className="text-[11px] font-mono font-semibold text-foreground tracking-tight">NMR lab</div>
             <div className="text-[9px] font-mono text-muted-foreground tracking-widest">v0.9.4</div>
           </div>
@@ -133,6 +134,8 @@ export default function Root() {
             <Link
               key={path}
               to={path}
+              aria-label={label}
+              title={label}
               className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-[10px] font-mono tracking-wider transition-all duration-100 group ${
                 isActive(path)
                   ? "bg-[#00c9a7]/10 text-[#00c9a7] border border-[#00c9a7]/25"
@@ -140,8 +143,8 @@ export default function Root() {
               }`}
             >
               <Icon className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="flex-1">{label}</span>
-              {isActive(path) && <ChevronRight className="w-3 h-3 opacity-60" />}
+              <span className="hidden flex-1 md:inline">{label}</span>
+              {isActive(path) && <ChevronRight className="hidden w-3 h-3 opacity-60 md:block" />}
             </Link>
           ))}
 
@@ -153,6 +156,8 @@ export default function Root() {
             <Link
               key={path}
               to={path}
+              aria-label={label}
+              title={label}
               className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-[10px] font-mono tracking-wider transition-all duration-100 ${
                 isActive(path)
                   ? "bg-[#00c9a7]/10 text-[#00c9a7] border border-[#00c9a7]/25"
@@ -160,8 +165,8 @@ export default function Root() {
               }`}
             >
               <Icon className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="flex-1">{label}</span>
-              <span className="text-[8px] font-mono bg-amber-400/15 text-amber-400 border border-amber-400/20 px-1 py-0.5 rounded-sm tracking-widest">
+              <span className="hidden flex-1 md:inline">{label}</span>
+              <span className="hidden md:inline text-[8px] font-mono bg-amber-400/15 text-amber-400 border border-amber-400/20 px-1 py-0.5 rounded-sm tracking-widest">
                 SOON
               </span>
             </Link>
@@ -169,7 +174,7 @@ export default function Root() {
         </nav>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-border">
+        <div className="hidden px-4 py-3 border-t border-border md:block">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-sm bg-[#00c9a7]/20 border border-[#00c9a7]/30 flex items-center justify-center">
               <span className="text-[9px] font-mono text-[#00c9a7] font-semibold">{initials}</span>

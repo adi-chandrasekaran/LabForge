@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from ..models import Ligand, Project, Protein, Residue, Sample, SampleLigand, SampleProtein, User
 from ..schemas import LigandCreate, ProteinCreate, ResidueCreate, SampleCreate
 from ..sync import record_local_change
+from .transactions import save_changes
 
 Entity = TypeVar("Entity", Sample, Protein, Ligand)
 
@@ -61,19 +62,19 @@ def create_sample(db: Session, user: User, payload: SampleCreate) -> Sample:
     values = payload.model_dump(exclude={"protein_ids", "ligand_ids"})
     sample = Sample(id=_id("sample"), lab_id=user.lab_id, owner_id=user.id, **values)
     db.add(sample); db.flush(); _replace_components(db, sample, payload.protein_ids, payload.ligand_ids)
-    record_local_change(db, "nmr.sample.create"); db.commit(); db.refresh(sample); return sample
+    record_local_change(db, "nmr.sample.create"); save_changes(db); db.refresh(sample); return sample
 
 
 def update_sample(db: Session, user: User, sample_id: str, payload: SampleCreate) -> Sample:
     sample = get_sample(db, user, sample_id); _assert_owner(sample, user); _validate_project(db, payload.project_id); _validate_components(db, user, payload.protein_ids, payload.ligand_ids)
     for key, value in payload.model_dump(exclude={"protein_ids", "ligand_ids"}).items(): setattr(sample, key, value)
     _replace_components(db, sample, payload.protein_ids, payload.ligand_ids)
-    record_local_change(db, "nmr.sample.update"); db.commit(); db.refresh(sample); return sample
+    record_local_change(db, "nmr.sample.update"); save_changes(db); db.refresh(sample); return sample
 
 
 def delete_sample(db: Session, user: User, sample_id: str) -> None:
     sample = get_sample(db, user, sample_id); _assert_owner(sample, user); db.delete(sample)
-    record_local_change(db, "nmr.sample.delete"); db.commit()
+    record_local_change(db, "nmr.sample.delete"); save_changes(db)
 
 
 def sample_component_ids(db: Session, sample_id: str) -> tuple[list[str], list[str]]:
@@ -92,19 +93,19 @@ def get_protein(db: Session, user: User, protein_id: str) -> Protein:
 
 def create_protein(db: Session, user: User, payload: ProteinCreate) -> Protein:
     _validate_project(db, payload.project_id); protein = Protein(id=_id("protein"), lab_id=user.lab_id, owner_id=user.id, **payload.model_dump())
-    db.add(protein); record_local_change(db, "nmr.protein.create"); db.commit(); db.refresh(protein); return protein
+    db.add(protein); record_local_change(db, "nmr.protein.create"); save_changes(db); db.refresh(protein); return protein
 
 
 def update_protein(db: Session, user: User, protein_id: str, payload: ProteinCreate) -> Protein:
     protein = get_protein(db, user, protein_id); _assert_owner(protein, user); _validate_project(db, payload.project_id)
     for key, value in payload.model_dump().items(): setattr(protein, key, value)
-    record_local_change(db, "nmr.protein.update"); db.commit(); db.refresh(protein); return protein
+    record_local_change(db, "nmr.protein.update"); save_changes(db); db.refresh(protein); return protein
 
 
 def delete_protein(db: Session, user: User, protein_id: str) -> None:
     protein = get_protein(db, user, protein_id); _assert_owner(protein, user)
     db.execute(delete(SampleProtein).where(SampleProtein.protein_id == protein.id)); db.delete(protein)
-    record_local_change(db, "nmr.protein.delete"); db.commit()
+    record_local_change(db, "nmr.protein.delete"); save_changes(db)
 
 
 def residue_count(db: Session, protein_id: str) -> int:
@@ -123,19 +124,19 @@ def get_ligand(db: Session, user: User, ligand_id: str) -> Ligand:
 
 def create_ligand(db: Session, user: User, payload: LigandCreate) -> Ligand:
     _validate_project(db, payload.project_id); ligand = Ligand(id=_id("ligand"), lab_id=user.lab_id, owner_id=user.id, **payload.model_dump())
-    db.add(ligand); record_local_change(db, "nmr.ligand.create"); db.commit(); db.refresh(ligand); return ligand
+    db.add(ligand); record_local_change(db, "nmr.ligand.create"); save_changes(db); db.refresh(ligand); return ligand
 
 
 def update_ligand(db: Session, user: User, ligand_id: str, payload: LigandCreate) -> Ligand:
     ligand = get_ligand(db, user, ligand_id); _assert_owner(ligand, user); _validate_project(db, payload.project_id)
     for key, value in payload.model_dump().items(): setattr(ligand, key, value)
-    record_local_change(db, "nmr.ligand.update"); db.commit(); db.refresh(ligand); return ligand
+    record_local_change(db, "nmr.ligand.update"); save_changes(db); db.refresh(ligand); return ligand
 
 
 def delete_ligand(db: Session, user: User, ligand_id: str) -> None:
     ligand = get_ligand(db, user, ligand_id); _assert_owner(ligand, user)
     db.execute(delete(SampleLigand).where(SampleLigand.ligand_id == ligand.id)); db.delete(ligand)
-    record_local_change(db, "nmr.ligand.delete"); db.commit()
+    record_local_change(db, "nmr.ligand.delete"); save_changes(db)
 
 
 def list_residues(db: Session, user: User, protein_id: str) -> list[Residue]:
@@ -161,15 +162,15 @@ def validate_residue_create(db: Session, user: User, payload: ResidueCreate) -> 
 def create_residue(db: Session, user: User, payload: ResidueCreate) -> Residue:
     validate_residue_create(db, user, payload)
     residue = Residue(id=_id("residue"), **payload.model_dump()); db.add(residue)
-    record_local_change(db, "nmr.residue.create"); db.commit(); db.refresh(residue); return residue
+    record_local_change(db, "nmr.residue.create"); save_changes(db); db.refresh(residue); return residue
 
 
 def update_residue(db: Session, user: User, residue_id: str, payload: ResidueCreate) -> Residue:
     residue = get_residue(db, user, residue_id); old_protein = get_protein(db, user, residue.protein_id); new_protein = get_protein(db, user, payload.protein_id); _assert_owner(old_protein, user); _assert_owner(new_protein, user); _assert_unique_residue(db, payload, residue.id)
     for key, value in payload.model_dump().items(): setattr(residue, key, value)
-    record_local_change(db, "nmr.residue.update"); db.commit(); db.refresh(residue); return residue
+    record_local_change(db, "nmr.residue.update"); save_changes(db); db.refresh(residue); return residue
 
 
 def delete_residue(db: Session, user: User, residue_id: str) -> None:
     residue = get_residue(db, user, residue_id); protein = get_protein(db, user, residue.protein_id); _assert_owner(protein, user); db.delete(residue)
-    record_local_change(db, "nmr.residue.delete"); db.commit()
+    record_local_change(db, "nmr.residue.delete"); save_changes(db)

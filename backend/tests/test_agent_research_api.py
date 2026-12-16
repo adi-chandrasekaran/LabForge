@@ -47,6 +47,15 @@ def test_gemini_error_classification_uses_structured_client_status() -> None:
     assert classify_provider_error(ProviderError())[0] == "project_permission_denied"
 
 
+def test_gemini_error_classification_distinguishes_a_server_error_from_configuration() -> None:
+    class ProviderError(Exception):
+        code = 503
+
+    code, detail = classify_provider_error(ProviderError())
+    assert code == "provider_unavailable"
+    assert "HTTP 503" in detail
+
+
 def test_provider_diagnostic_requires_no_key(client: TestClient) -> None:
     response = client.post("/api/v1/agent/provider-diagnostic")
     assert response.status_code == 200
@@ -81,7 +90,7 @@ def test_agent_status_is_safe_when_key_is_not_configured(client: TestClient) -> 
         "available": False,
         "code": "agent_unavailable",
         "provider": "gemini",
-        "model": "gemini-2.5-flash",
+        "model": "gemini-3.8-flash",
         "detail": "The NMR research assistant is unavailable because its server-side provider key is not configured.",
     }
     assert "key" not in response.text.casefold() or "configured" in response.text.casefold()

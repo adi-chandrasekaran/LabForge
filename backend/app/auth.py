@@ -21,6 +21,8 @@ class MockAuthProvider:
         settings = get_settings()
         user = db.get(User, settings.mock_user_id)
         if user:
+            if not user.is_active:
+                raise HTTPException(status_code=403, detail="This LabForge account is inactive")
             return user
 
         user = User(

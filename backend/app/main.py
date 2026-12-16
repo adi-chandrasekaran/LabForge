@@ -4,6 +4,8 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from .agent_change_routes import records_router, router as agent_change_router
+from .research_asset_routes import router as research_asset_router
 from .agent_routes import router as agent_router
 from .workflow_draft_routes import router as workflow_draft_router
 from .ai_routes import router as ai_router
@@ -61,6 +63,9 @@ app.include_router(summary_router)
 app.include_router(sync_router)
 app.include_router(ai_router)
 app.include_router(agent_router)
+app.include_router(research_asset_router)
+app.include_router(agent_change_router)
+app.include_router(records_router)
 app.include_router(workflow_draft_router)
 app.include_router(nmr_domain_router)
 app.include_router(nmr_spectral_router)
