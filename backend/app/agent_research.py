@@ -58,6 +58,12 @@ logger = logging.getLogger(__name__)
 MAX_TOOL_ROUNDS = 12
 MAX_TOOL_CALLS = 48
 CONTEXT_RUN_LIMIT = 10
+GEMINI_RETRY_OPTIONS = {
+    "attempts": 3,
+    "initial_delay": 0.7,
+    "max_delay": 3,
+    "http_status_codes": [500, 502, 503, 504, 529],
+}
 
 
 class AgentConversationCreate(BaseModel):
@@ -383,23 +389,37 @@ class GeminiResearchAssistant:
     def respond(self, input_items: list[dict[str, Any]], previous_response_id: Optional[str] = None) -> ProviderResponse:
         if not self.configured:
             raise AgentExecutionException(503, "agent_unavailable", "The NMR research assistant provider is not configured.")
-        from google import genai
-
         if previous_response_id is None:
             self._contents = self._initial_contents(input_items)
         else:
             self._contents.extend(self._function_responses(input_items))
+        return self._generate()
+
+    def repair_final_answer(self) -> ProviderResponse:
+        self._contents.append({
+            "role": "user",
+            "parts": [{"text": "Return the final answer using the required JSON schema and the evidence already provided."}],
+        })
+        return self._generate(structured=True)
+
+    def _generate(self, *, structured: bool = False) -> ProviderResponse:
+        from google import genai
 
         client = genai.Client(api_key=self._settings.gemini_api_key)
         try:
+            config: dict[str, Any] = {
+                "system_instruction": GEMINI_INSTRUCTIONS,
+                "max_output_tokens": 16_384,
+                "http_options": {"timeout": 65_000, "retry_options": GEMINI_RETRY_OPTIONS},
+            }
+            if structured:
+                config["response_mime_type"] = "application/json"
+                config["response_json_schema"] = AgentFinalAnswer.model_json_schema()
+            else:
+                config["tools"] = [{"function_declarations": self.function_definitions()}]
             request = {
                 "model": self.model, "contents": self._contents,
-                "config": {
-                    "system_instruction": GEMINI_INSTRUCTIONS,
-                    "tools": [{"function_declarations": self.function_definitions()}],
-                    "max_output_tokens": 16_384,
-                    "http_options": {"timeout": 65_000},
-                },
+                "config": config,
             }
             stream = getattr(client.models, "generate_content_stream", None)
             if self.on_answer and stream is not None:
@@ -447,7 +467,8 @@ class GeminiResearchAssistant:
             return AgentProviderDiagnosticRead(ok=False, provider=self.provider, model=self.model, code="agent_unavailable", detail="Gemini is not configured.", state="configuration_error", action="Set NMR_LAB_GEMINI_API_KEY in the backend terminal, then restart the backend.")
         from google import genai
         try:
-            with genai.Client(api_key=self._settings.gemini_api_key, http_options={"timeout": 20_000}) as client:
+            http_options = {"timeout": 20_000, "retry_options": GEMINI_RETRY_OPTIONS}
+            with genai.Client(api_key=self._settings.gemini_api_key, http_options=http_options) as client:
                 client.models.generate_content(
                     model=self.model, contents="Reply with OK.", config={"max_output_tokens": 32},
                 )
@@ -792,11 +813,11 @@ def classify_provider_error(error: Exception) -> tuple[str, str]:
     # google-genai keeps the API response in ``message`` rather than always in str(error).
     message = " ".join(str(part) for part in (getattr(error, "message", ""), str(error))).casefold()
     if isinstance(error, (httpx.TimeoutException, TimeoutError)) or status_code in {408, 504}:
-        return "provider_timeout", "Gemini took too long to respond. Retry the connection test in a moment."
+        return "provider_timeout", "Gemini took too long to respond. Try again in a moment."
     if isinstance(error, httpx.TransportError):
         return "provider_network_error", "LabForge could not reach Gemini. Check the network connection and retry."
     if isinstance(status_code, int) and status_code >= 500:
-        return "provider_unavailable", f"Gemini returned a server error (HTTP {status_code}). Retry the connection test in a moment."
+        return "provider_unavailable", f"Gemini returned a server error (HTTP {status_code}). Try again in a moment."
     if status_code == 401 or "api key" in message or "apikey" in message or "unauthenticated" in message:
         return "invalid_api_key", "Gemini rejected the API key. Create a Gemini API key in Google AI Studio and restart the backend after setting it."
     if status_code == 403 or "permission" in message or "forbidden" in message:
@@ -1131,6 +1152,32 @@ def _validate_final_answer(run: AgentRun, text: str) -> AgentFinalAnswer:
     return answer
 
 
+def _answer_for_reviewable_change(run: AgentRun) -> AgentFinalAnswer | None:
+    for call in run.tool_calls:
+        if call.tool_name != "propose_change_set" or call.status != "completed" or not call.result:
+            continue
+        count = call.result.get("data", {}).get("operation_count")
+        if isinstance(count, int) and count > 0:
+            return AgentFinalAnswer(
+                answer=f"I prepared a change set with {count} {'operation' if count == 1 else 'operations'}. Review the changes below before applying them.",
+                data_availability="retrieved",
+                evidence_tool_call_ids=[call.id],
+            )
+    return None
+
+
+def _finalize_gemini_answer(run: AgentRun, provider: GeminiResearchAssistant, output: str) -> AgentFinalAnswer:
+    try:
+        return _validate_final_answer(run, output)
+    except AgentExecutionException:
+        review = _answer_for_reviewable_change(run)
+        if review is not None:
+            return review
+        response = provider.repair_final_answer()
+        run.provider_response_id = response.id
+        return _validate_final_answer(run, response.output_text)
+
+
 def execute_run(
     db: Session, user: User, conversation_id: str, payload: AgentRunCreate,
     assistant: Optional[NMRResearchAssistant] = None,
@@ -1194,7 +1241,11 @@ def execute_run(
             db.commit()
             if not response.tool_calls:
                 db.refresh(run, ["tool_calls"])
-                final_answer = _validate_final_answer(run, response.output_text)
+                if isinstance(provider, GeminiResearchAssistant):
+                    final_answer = _finalize_gemini_answer(run, provider, response.output_text)
+                else:
+                    final_answer = _validate_final_answer(run, response.output_text)
+                check_cancelled()
                 run.final_answer = final_answer.answer
                 run.data_availability = final_answer.data_availability
                 run.evidence_tool_call_ids = final_answer.evidence_tool_call_ids

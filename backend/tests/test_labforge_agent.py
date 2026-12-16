@@ -332,3 +332,56 @@ def test_gemini_diagnostic_sends_request_before_sdk_client_closes(monkeypatch):
     assert result.ok
     assert len(recorded) == 1
     assert recorded[0].url.path.endswith(":generateContent")
+
+
+def test_gemini_uses_saved_change_set_when_final_message_is_not_json(client, monkeypatch):
+    from backend.app.config import get_settings
+
+    monkeypatch.setenv("NMR_LAB_GEMINI_API_KEY", "synthetic-planning-key")
+    get_settings.cache_clear()
+    requests = []
+
+    def generate_content(**request):
+        requests.append(request)
+        if len(requests) == 1:
+            call = SimpleNamespace(id="proposal", name="propose_change_set", args={
+                "summary": "Create a reviewable demo project",
+                "operations": [action("project.create", title="Demo project", code="MODEL-CREATED")],
+            })
+            return SimpleNamespace(response_id="proposal", candidates=[], function_calls=[call], text="")
+        return SimpleNamespace(response_id="plain-text", candidates=[], function_calls=[], text="The draft is ready for review.")
+
+    monkeypatch.setattr("google.genai.Client", lambda **_: SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
+    client.put(f"{API}/hosted-consent", json={"allowed": True})
+    conversation = client.post(f"{API}/conversations", json={}).json()
+    response = client.post(f"{API}/conversations/{conversation['id']}/runs", json={"message": "Prepare a demo project."})
+    assert response.status_code == 200, response.text
+    assert "change set with 1 operation" in response.json()["final_answer"]
+    assert len(requests) == 2
+    proposals = client.get(f"{API}/change-sets", params={"conversation_id": conversation["id"]}).json()
+    assert len(proposals) == 1 and proposals[0]["status"] == "pending"
+
+
+def test_gemini_retries_invalid_final_answer_with_json_schema_and_no_tools(client, monkeypatch):
+    from backend.app.config import get_settings
+
+    monkeypatch.setenv("NMR_LAB_GEMINI_API_KEY", "synthetic-repair-key")
+    get_settings.cache_clear()
+    requests = []
+
+    def generate_content(**request):
+        requests.append(request)
+        output = "Hello" if len(requests) == 1 else json.dumps({
+            "answer": "Hello.", "data_availability": "general_guidance", "evidence_tool_call_ids": [],
+        })
+        return SimpleNamespace(response_id="repair", candidates=[], function_calls=[], text=output)
+
+    monkeypatch.setattr("google.genai.Client", lambda **_: SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
+    client.put(f"{API}/hosted-consent", json={"allowed": True})
+    conversation = client.post(f"{API}/conversations", json={}).json()
+    response = client.post(f"{API}/conversations/{conversation['id']}/runs", json={"message": "Say hello."})
+    assert response.status_code == 200, response.text
+    assert response.json()["final_answer"] == "Hello."
+    assert requests[1]["config"]["response_mime_type"] == "application/json"
+    assert "response_json_schema" in requests[1]["config"]
+    assert "tools" not in requests[1]["config"]

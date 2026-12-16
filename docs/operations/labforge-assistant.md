@@ -6,6 +6,8 @@ LabForge uses Gemini to retrieve notebook records, analyze research files, searc
 
 Follow [Local development](local-development.md). On an existing checkout, rerun the pinned Python and Node dependency installs. Put `NMR_LAB_GEMINI_API_KEY` in the untracked `.env` at the repository root, then restart with `make start`. The default model is `gemini-3.8-flash`. Override it with `NMR_LAB_GEMINI_MODEL`. Open **Assistant**, test the provider connection, and allow hosted AI processing for that user.
 
+If the default model repeatedly times out, try `NMR_LAB_GEMINI_MODEL=gemini-3.5-flash-lite` in `.env`, restart LabForge, and run the connection test again.
+
 Gemini is the multimodal, web, and change-planning path. The existing Ollama and OpenAI settings still serve the original text assistant. Hosted authentication and remote storage are deployment prerequisites outside the current local SQLite setup.
 
 ## Changes and evidence
