@@ -57,4 +57,14 @@ class ScriptedModels:
         return result(calls=[call("describe_actions", {"names": ["project.create", "workflow.create", "workflow.add_step"]})])
 
 
-genai.Client = lambda **_: SimpleNamespace(models=ScriptedModels())
+class ScriptedClient:
+    models = ScriptedModels()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+
+genai.Client = lambda **_: ScriptedClient()

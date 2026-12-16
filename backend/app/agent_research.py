@@ -10,6 +10,7 @@ from urllib import request as urllib_request
 from typing import Any, Callable, Literal, Optional, Protocol, Union
 from uuid import uuid4
 
+import httpx
 from fastapi import HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
@@ -446,9 +447,10 @@ class GeminiResearchAssistant:
             return AgentProviderDiagnosticRead(ok=False, provider=self.provider, model=self.model, code="agent_unavailable", detail="Gemini is not configured.", state="configuration_error", action="Set NMR_LAB_GEMINI_API_KEY in the backend terminal, then restart the backend.")
         from google import genai
         try:
-            genai.Client(api_key=self._settings.gemini_api_key).models.generate_content(
-                model=self.model, contents="Reply with OK.", config={"max_output_tokens": 4},
-            )
+            with genai.Client(api_key=self._settings.gemini_api_key, http_options={"timeout": 20_000}) as client:
+                client.models.generate_content(
+                    model=self.model, contents="Reply with OK.", config={"max_output_tokens": 32},
+                )
         except Exception as error:
             code, detail = classify_provider_error(error)
             logger.warning("agent_provider_preflight_failed provider=gemini code=%s error_type=%s", code, type(error).__name__)
@@ -789,6 +791,12 @@ def classify_provider_error(error: Exception) -> tuple[str, str]:
     status_code = getattr(error, "code", None) or getattr(error, "status", None)
     # google-genai keeps the API response in ``message`` rather than always in str(error).
     message = " ".join(str(part) for part in (getattr(error, "message", ""), str(error))).casefold()
+    if isinstance(error, (httpx.TimeoutException, TimeoutError)) or status_code in {408, 504}:
+        return "provider_timeout", "Gemini took too long to respond. Retry the connection test in a moment."
+    if isinstance(error, httpx.TransportError):
+        return "provider_network_error", "LabForge could not reach Gemini. Check the network connection and retry."
+    if isinstance(status_code, int) and status_code >= 500:
+        return "provider_unavailable", f"Gemini returned a server error (HTTP {status_code}). Retry the connection test in a moment."
     if status_code == 401 or "api key" in message or "apikey" in message or "unauthenticated" in message:
         return "invalid_api_key", "Gemini rejected the API key. Create a Gemini API key in Google AI Studio and restart the backend after setting it."
     if status_code == 403 or "permission" in message or "forbidden" in message:

@@ -301,3 +301,34 @@ def test_change_set_expiry_and_professor_permission_are_enforced(client, monkeyp
             action("lab_member.create", display_name="One", email="one@example.com"),
         ]))
         assert run.tool_calls[0].result["error"]["code"] == "forbidden"
+
+
+def test_gemini_diagnostic_sends_request_before_sdk_client_closes(monkeypatch):
+    import httpx
+    from google import genai
+    from backend.app.agent_research import GeminiResearchAssistant
+    from backend.app.config import Settings
+
+    recorded = []
+
+    def transport(request):
+        recorded.append(request)
+        return httpx.Response(200, json={
+            "candidates": [{"content": {"role": "model", "parts": [{"text": "OK"}]}}],
+        })
+
+    real_client = genai.Client
+
+    def test_client(**kwargs):
+        kwargs["http_options"] = {
+            **kwargs.get("http_options", {}),
+            "httpx_client": httpx.Client(transport=httpx.MockTransport(transport)),
+        }
+        return real_client(**kwargs)
+
+    monkeypatch.setattr(genai, "Client", test_client)
+    result = GeminiResearchAssistant(Settings(gemini_api_key="diagnostic-test-only")).preflight()
+
+    assert result.ok
+    assert len(recorded) == 1
+    assert recorded[0].url.path.endswith(":generateContent")
