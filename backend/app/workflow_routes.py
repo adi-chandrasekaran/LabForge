@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from .collaboration import ENABLED as COLLABORATION_ENABLED
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from .database import get_db
@@ -40,8 +39,6 @@ def list_workflows(
 
 @router.post("", response_model=WorkflowRead, status_code=status.HTTP_201_CREATED)
 def create_workflow(payload: WorkflowCreate, db: Session = Depends(get_db)) -> WorkflowRead:
-    if not COLLABORATION_ENABLED and payload.members:
-        raise HTTPException(404, "Workflow sharing is unavailable")
     return service.create_workflow(payload=payload, db=db)
 
 
@@ -52,8 +49,6 @@ def get_workflow(workflow_id: str, db: Session = Depends(get_db)) -> WorkflowRea
 
 @router.patch("/{workflow_id}", response_model=WorkflowRead)
 def update_workflow(workflow_id: str, payload: WorkflowUpdate, db: Session = Depends(get_db)) -> WorkflowRead:
-    if not COLLABORATION_ENABLED and payload.members is not None:
-        raise HTTPException(404, "Workflow sharing is unavailable")
     return service.update_workflow(workflow_id=workflow_id, payload=payload, db=db)
 
 
@@ -73,8 +68,6 @@ def standardize_workflow(
     payload: WorkflowStandardizeRequest,
     db: Session = Depends(get_db),
 ) -> WorkflowRead:
-    if not COLLABORATION_ENABLED and payload.members:
-        raise HTTPException(404, "Workflow sharing is unavailable")
     return service.standardize_workflow(workflow_id=workflow_id, payload=payload, db=db)
 
 

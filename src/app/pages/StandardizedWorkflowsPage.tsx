@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CornerDownRight, Pencil, Plus, Shield, Trash2, Users, X } from "lucide-react";
 import ConfirmDialog from "../components/ConfirmDialog";
-import { COLLABORATION_ENABLED } from "../collaboration";
 import WorkflowTypeNavigator from "../components/WorkflowTypeNavigator";
 import {
   createMainWorkflowStep,
@@ -365,7 +364,7 @@ export default function StandardizedWorkflowsPage() {
         tags: tags.includes("standardized") ? tags : ["standardized", ...tags],
         visibility: "library",
         libraryState: "published",
-        members: COLLABORATION_ENABLED ? metadataForm.members.map((member) => ({ userId: member.userId, workflowRole: member.workflowRole })) : undefined,
+        members: metadataForm.members.map((member) => ({ userId: member.userId, workflowRole: member.workflowRole })),
       });
       setWorkflows((current) => [created, ...current]);
       setSelectedWorkflowId(created.id);
@@ -387,7 +386,7 @@ export default function StandardizedWorkflowsPage() {
         description: metadataForm.description,
         projectId: metadataForm.projectId,
         tags: tags.includes("standardized") ? tags : ["standardized", ...tags],
-        members: COLLABORATION_ENABLED ? metadataForm.members.map((member) => ({ userId: member.userId, workflowRole: member.workflowRole })) : undefined,
+        members: metadataForm.members.map((member) => ({ userId: member.userId, workflowRole: member.workflowRole })),
       });
       replaceWorkflow(updated);
       setMetadataOpen(false);
@@ -659,7 +658,7 @@ export default function StandardizedWorkflowsPage() {
                   ))}
                 </div>
 
-                {COLLABORATION_ENABLED && <div className="space-y-4">
+                <div className="space-y-4">
                   <div className="border border-border rounded-sm bg-background/60 px-4 py-4">
                     <div className="flex items-center gap-2 text-[13px] font-mono tracking-widest text-muted-foreground mb-3">
                       <Shield className="w-3.5 h-3.5 text-brand-ink" />
@@ -689,7 +688,7 @@ export default function StandardizedWorkflowsPage() {
                       ))}
                     </div>
                   </div>
-                </div>}
+                </div>
               </div>
             </>
           ) : (
@@ -916,7 +915,7 @@ function WorkflowMetadataDialog({
               <label className="block text-[13px] font-mono tracking-widest text-muted-foreground mb-1">TAGS</label>
               <input data-testid="standardized-tags-input" className={inputCls} value={form.tags} onChange={(event) => setForm({ ...form, tags: event.target.value })} />
             </div>
-            {COLLABORATION_ENABLED && <div>
+            <div>
               <label className="block text-[13px] font-mono tracking-widest text-muted-foreground mb-2">MEMBERS / ACCESS</label>
               <div className="space-y-2">
                 {form.members.map((member, index) => (
@@ -982,7 +981,7 @@ function WorkflowMetadataDialog({
                   </select>
                 )}
               </div>
-            </div>}
+            </div>
           </div>
 
           <div className="mt-5 flex justify-end gap-2">

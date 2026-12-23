@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from .collaboration import ENABLED as COLLABORATION_ENABLED
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from .database import get_db
@@ -36,8 +35,6 @@ def read_project(project_id: str, db: Session = Depends(get_db)) -> ProjectRead:
 
 @router.patch("/{project_id}", response_model=ProjectRead)
 def update_project(project_id: str, payload: ProjectUpdate, db: Session = Depends(get_db)) -> ProjectRead:
-    if not COLLABORATION_ENABLED and payload.members is not None:
-        raise HTTPException(404, "Project sharing is unavailable")
     return service.update_project(project_id=project_id, payload=payload, db=db)
 
 

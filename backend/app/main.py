@@ -12,7 +12,6 @@ from .workflow_draft_routes import router as workflow_draft_router
 from .ai_routes import router as ai_router
 from .attachment_routes import router as attachment_router
 from .chat_routes import router as chat_router
-from .collaboration import ENABLED as COLLABORATION_ENABLED
 from .local_auth_routes import router as local_auth_router
 from .config import get_settings
 from . import database
@@ -59,8 +58,6 @@ app.add_middleware(
 
 @app.middleware("http")
 async def protect_local_cookie_writes(request: Request, call_next):
-    if not COLLABORATION_ENABLED and request.url.path.startswith("/api/v1/auth/members"):
-        return JSONResponse({"detail": "Not Found"}, status_code=404)
     if get_settings().auth_backend == "local" and request.url.path.startswith("/api/v1/"):
         if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("X-LabForge-Request") != "1":
             return JSONResponse({"detail": "Missing LabForge request header"}, status_code=403)
@@ -77,8 +74,7 @@ async def protect_local_cookie_writes(request: Request, call_next):
 app.include_router(workflow_router)
 app.include_router(experiment_router)
 app.include_router(attachment_router)
-if COLLABORATION_ENABLED:
-    app.include_router(chat_router)
+app.include_router(chat_router)
 app.include_router(local_auth_router)
 app.include_router(project_router)
 app.include_router(user_router)

@@ -1,12 +1,12 @@
 # Getting Started
 
-LabForge is an individual local notebook for projects, workflows, experiments, NMR records, and an AI research assistant.
+LabForge is a local notebook for projects, workflows, experiments, NMR records, team discussion, and an AI research assistant.
 
 ## Start the app
 
 From the repository folder, run `make start` in Terminal. Open `http://127.0.0.1:5173`. Leave the Terminal window open while using the app. Run `make stop` from another Terminal window when finished.
 
-On the first run, create your local account. Existing ANC2 records stay in the same local database. Each installation stores its own records; copies on different computers do not share data.
+On the first run with local accounts, create the lab owner account. Existing ANC2 records stay in the same local database. The owner can add more accounts in **Teams & Chats**. Each account signs in on this same server. Separate laptop installations do not automatically share records or messages.
 
 ## Find your work
 
@@ -14,6 +14,7 @@ On the first run, create your local account. Existing ANC2 records stay in the s
 - **Assistant** answers questions about saved records and can prepare changes for review.
 - **Change Review** shows proposed changes before they are applied.
 - **NMR Data** shows proteins, samples, spectra, peaks, and shift comparisons once records are added.
+- **Teams & Chats** holds discussions tied to workflows and experiments.
 - **Docs** contains these guides.
 
 ## Saving and backups

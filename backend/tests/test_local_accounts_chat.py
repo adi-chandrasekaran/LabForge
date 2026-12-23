@@ -1,8 +1,3 @@
-import pytest
-from backend.app.collaboration import ENABLED as COLLABORATION_ENABLED
-
-pytestmark = pytest.mark.skipif(not COLLABORATION_ENABLED, reason="Collaboration is dormant in individual notebooks")
-
 from backend.app.config import get_settings
 
 WRITE = {"X-LabForge-Request": "1"}
