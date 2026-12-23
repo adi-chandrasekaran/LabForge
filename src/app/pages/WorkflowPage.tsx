@@ -30,10 +30,10 @@ type DeleteTarget =
   | { kind: "branch"; workflowId: string; branchId: string; label: string };
 
 const statusClass: Record<StepStatus, string> = {
-  complete: "text-[#00f0b5]",
-  running: "text-[#00d7ff]",
-  pending: "text-[#60708a]",
-  error: "text-[#ff6b6b]",
+  complete: "text-brand-ink",
+  running: "text-brand-ink",
+  pending: "text-muted-foreground",
+  error: "text-foreground",
 };
 
 function csv(value: string): string[] {
@@ -117,31 +117,31 @@ function StepDraftFields({
 }) {
   return (
     <div className="space-y-3">
-      <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+      <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
         Step name
         <input
           data-testid="step-label-input"
-          className="mt-2 w-full rounded border border-[#007a6c] bg-[#121c27] p-2 text-sm text-[#d3dce8]"
+          className="mt-2 w-full rounded border border-[#007a6c] bg-secondary p-2 text-sm text-foreground"
           value={step.label}
           onChange={(event) => onStepChange({ ...step, label: event.target.value })}
         />
       </label>
-      <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+      <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
         Sublabel
         <input
           data-testid="step-sublabel-input"
-          className="mt-2 w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]"
+          className="mt-2 w-full rounded border border-border bg-secondary p-2 text-sm text-foreground"
           value={step.sublabel ?? ""}
           onChange={(event) => onStepChange({ ...step, sublabel: event.target.value })}
           placeholder="Technique, condition, or short context"
         />
       </label>
       <div className="grid grid-cols-2 gap-2">
-        <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+        <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
           Status
           <select
             data-testid="step-status-input"
-            className="mt-2 w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]"
+            className="mt-2 w-full rounded border border-border bg-secondary p-2 text-sm text-foreground"
             value={step.status}
             onChange={(event) => onStepChange({ ...step, status: event.target.value as StepStatus })}
           >
@@ -151,62 +151,62 @@ function StepDraftFields({
             <option value="error">error</option>
           </select>
         </label>
-        <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+        <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
           Duration
           <input
             data-testid="step-duration-input"
-            className="mt-2 w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]"
+            className="mt-2 w-full rounded border border-border bg-secondary p-2 text-sm text-foreground"
             value={step.duration ?? ""}
             onChange={(event) => onStepChange({ ...step, duration: event.target.value })}
             placeholder="45 min, overnight, 2 hr"
           />
         </label>
       </div>
-      <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+      <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
         Procedure
         <textarea
           data-testid="step-procedure-input"
-          className="mt-2 min-h-[90px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]"
+          className="mt-2 min-h-[90px] w-full rounded border border-border bg-secondary p-2 text-sm text-foreground"
           value={step.procedureMarkdown ?? ""}
           onChange={(event) => onStepChange({ ...step, procedureMarkdown: event.target.value })}
           placeholder="Write the exact procedure for this step."
         />
       </label>
-      <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+      <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
         Inputs
         <textarea
           data-testid="step-inputs-input"
-          className="mt-2 min-h-[80px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-xs text-[#d3dce8]"
+          className="mt-2 min-h-[80px] w-full rounded border border-border bg-secondary p-2 text-xs text-foreground"
           value={inputs}
           onChange={(event) => onInputsChange(event.target.value)}
           placeholder="type | name | value | note"
         />
       </label>
-      <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+      <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
         Parameters
         <textarea
           data-testid="step-parameters-input"
-          className="mt-2 min-h-[70px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-xs text-[#d3dce8]"
+          className="mt-2 min-h-[70px] w-full rounded border border-border bg-secondary p-2 text-xs text-foreground"
           value={params}
           onChange={(event) => onParamsChange(event.target.value)}
           placeholder="label | value"
         />
       </label>
-      <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+      <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
         Outputs
         <textarea
           data-testid="step-outputs-input"
-          className="mt-2 min-h-[80px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-xs text-[#d3dce8]"
+          className="mt-2 min-h-[80px] w-full rounded border border-border bg-secondary p-2 text-xs text-foreground"
           value={outputs}
           onChange={(event) => onOutputsChange(event.target.value)}
           placeholder="type | name | value | note"
         />
       </label>
-      <label className="block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+      <label className="block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
         Notes
         <textarea
           data-testid="step-notes-input"
-          className="mt-2 min-h-[70px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]"
+          className="mt-2 min-h-[70px] w-full rounded border border-border bg-secondary p-2 text-sm text-foreground"
           value={step.notes ?? ""}
           onChange={(event) => onStepChange({ ...step, notes: event.target.value })}
           placeholder="Expected vs actual outcome, observations, decisions."
@@ -219,19 +219,19 @@ function StepDraftFields({
 function ItemList({ title, items }: { title: string; items: IOItem[] }) {
   return (
     <div>
-      <div className="mb-3 border-b border-[#1b2633] pb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#5c718d]">
+      <div className="mb-3 border-b border-border pb-2 text-[14px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
         {title}
       </div>
       <div className="space-y-3">
-        {items.length === 0 ? <p className="text-xs text-[#50627b]">No entries yet.</p> : null}
+        {items.length === 0 ? <p className="text-xs text-muted-foreground">No entries yet.</p> : null}
         {items.map((item) => (
           <div key={item.id} className="relative pl-4 text-sm">
             <span className="absolute left-0 top-1.5 h-2 w-2 rounded-full bg-[#00c9a7]" />
-            <div className="font-bold text-[#d3dce8]">
-              {item.name} {item.value ? <span className="text-[#ffb000]">{item.value}</span> : null}
+            <div className="font-bold text-foreground">
+              {item.name} {item.value ? <span className="text-brand-ink">{item.value}</span> : null}
             </div>
-            <div className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-[#52657f]">{item.type}</div>
-            {item.note ? <div className="mt-1 text-xs italic text-[#52657f]">{item.note}</div> : null}
+            <div className="mt-0.5 text-[14px] uppercase tracking-[0.18em] text-muted-foreground">{item.type}</div>
+            {item.note ? <div className="mt-1 text-xs italic text-muted-foreground">{item.note}</div> : null}
           </div>
         ))}
       </div>
@@ -241,45 +241,45 @@ function ItemList({ title, items }: { title: string; items: IOItem[] }) {
 
 function StepDetail({ step }: { step: WorkflowStep }) {
   return (
-    <div className="mx-8 mb-4 rounded border border-[#1b2633] bg-[#080c12] p-5">
-      <div className="mb-4 text-[10px] font-bold uppercase tracking-[0.28em] text-[#5c718d]">
+    <div className="mx-8 mb-4 rounded border border-border bg-background p-5">
+      <div className="mb-4 text-[14px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
         Inner schematic - Step {String(step.index).padStart(2, "0")} / {step.label}
       </div>
       {step.procedureMarkdown ? (
-        <div className="mb-5 rounded border border-[#1b2633] bg-[#0d151e] p-3 text-xs leading-relaxed text-[#7d90aa]">
-          <div className="mb-1 text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">Procedure</div>
+        <div className="mb-5 rounded border border-border bg-card p-3 text-xs leading-relaxed text-muted-foreground">
+          <div className="mb-1 text-[14px] uppercase tracking-[0.2em] text-muted-foreground">Procedure</div>
           {step.procedureMarkdown}
         </div>
       ) : null}
       <div className="grid gap-6 lg:grid-cols-[1fr_160px_1fr]">
         <ItemList title="Inputs" items={step.inputs} />
-        <div className="flex flex-col items-center justify-center gap-3 text-[#00c9a7]">
+        <div className="flex flex-col items-center justify-center gap-3 text-brand-ink">
           <div>-&gt;</div>
-          <div className="w-full rounded border border-[#007a6c] bg-[#0b1a1d] p-4 text-center">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-[#52657f]">Process</div>
-            <div className="mt-2 text-sm font-bold text-[#00c9a7]">{step.label}</div>
-            <div className="mt-3 border-t border-[#1b403d] pt-3 text-[10px] uppercase tracking-[0.2em] text-[#52657f]">
+          <div className="w-full rounded border border-[#007a6c] bg-card p-4 text-center">
+            <div className="text-[14px] uppercase tracking-[0.2em] text-muted-foreground">Process</div>
+            <div className="mt-2 text-sm font-bold text-brand-ink">{step.label}</div>
+            <div className="mt-3 border-t border-[#1b403d] pt-3 text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
               Duration
             </div>
-            <div className="text-sm text-[#d3dce8]">{step.duration || "-"}</div>
+            <div className="text-sm text-foreground">{step.duration || "-"}</div>
           </div>
           <div>-&gt;</div>
         </div>
         <ItemList title="Outputs" items={step.outputs} />
       </div>
       {step.parameters.length ? (
-        <div className="mt-5 border-t border-[#1b2633] pt-4">
-          <div className="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">Parameters</div>
+        <div className="mt-5 border-t border-border pt-4">
+          <div className="mb-2 text-[14px] uppercase tracking-[0.2em] text-muted-foreground">Parameters</div>
           <div className="flex flex-wrap gap-2">
             {step.parameters.map((param) => (
-              <span key={param.id} className="rounded border border-[#243242] bg-[#121c27] px-2 py-1 text-[11px] text-[#8da0b8]">
-                {param.label}: <b className="text-[#d3dce8]">{param.value}</b>
+              <span key={param.id} className="rounded border border-border bg-secondary px-2 py-1 text-[15px] text-muted-foreground">
+                {param.label}: <b className="text-foreground">{param.value}</b>
               </span>
             ))}
           </div>
         </div>
       ) : null}
-      {step.notes ? <div className="mt-4 border-t border-[#1b2633] pt-4 text-xs text-[#7d90aa]">{step.notes}</div> : null}
+      {step.notes ? <div className="mt-4 border-t border-border pt-4 text-xs text-muted-foreground">{step.notes}</div> : null}
     </div>
   );
 }
@@ -312,51 +312,51 @@ function StepCard({
   return (
     <div className="group relative">
       <div className="absolute -left-3 top-1/2 hidden -translate-y-1/2 flex-col gap-1 group-hover:flex">
-        <button className="rounded border border-[#00c9a7]/50 bg-[#0b1a1d] p-1 text-[#00c9a7]" title="Add step" onClick={onAdd}>
+        <button className="rounded border border-[#00c9a7]/50 bg-card p-1 text-brand-ink" title="Add step" onClick={onAdd}>
           <Plus size={13} />
         </button>
-        <button className="rounded border border-[#b88700]/50 bg-[#1b1505] p-1 text-[#ffb000]" title="Diverge branch" onClick={onBranch}>
+        <button className="rounded border border-[#b88700]/50 bg-secondary p-1 text-brand-ink" title="Diverge branch" onClick={onBranch}>
           <CornerDownRight size={13} />
         </button>
       </div>
       <div
         data-testid={`workflow-step-${step.id}`}
-        className={`flex cursor-pointer items-center gap-4 rounded border bg-[#0b1118] px-4 py-4 ${
-          expanded ? "border-[#007a6c] bg-[#09211f]" : "border-[#1b2633]"
+        className={`flex cursor-pointer items-center gap-4 rounded border bg-background px-4 py-4 ${
+          expanded ? "border-[#007a6c] bg-secondary" : "border-border"
         }`}
         onClick={onToggle}
       >
-        <span className="text-xs text-[#52657f]">{String(step.index).padStart(2, "0")}</span>
+        <span className="text-xs text-muted-foreground">{String(step.index).padStart(2, "0")}</span>
         <span className="h-2 w-2 rounded-full bg-[#00c9a7]" />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-bold text-[#d3dce8]">
-            {step.label} {step.sublabel ? <span className="font-normal text-[#52657f]">{step.sublabel}</span> : null}
-            <span className={`ml-2 text-[10px] uppercase ${statusClass[step.status]}`}>{step.status}</span>
+          <div className="truncate text-sm font-bold text-foreground">
+            {step.label} {step.sublabel ? <span className="font-normal text-muted-foreground">{step.sublabel}</span> : null}
+            <span className={`ml-2 text-[14px] uppercase ${statusClass[step.status]}`}>{step.status}</span>
           </div>
-          <div className="text-xs text-[#52657f]">{step.duration || "-"}</div>
+          <div className="text-xs text-muted-foreground">{step.duration || "-"}</div>
         </div>
         <div className="hidden gap-2 group-hover:flex" onClick={(event) => event.stopPropagation()}>
-          <button className="text-[#7d90aa] hover:text-[#00c9a7]" title="Edit step" onClick={onEdit}>
+          <button className="text-muted-foreground hover:text-brand-ink" title="Edit step" onClick={onEdit}>
             <Pencil size={14} />
           </button>
-          <button className="text-[#7d90aa] hover:text-[#ff6b6b]" title="Delete step" onClick={onDelete}>
+          <button className="text-muted-foreground hover:text-foreground" title="Delete step" onClick={onDelete}>
             <Trash2 size={14} />
           </button>
         </div>
-        <span className="text-[#52657f]">{expanded ? "v" : ">"}</span>
+        <span className="text-muted-foreground">{expanded ? "v" : ">"}</span>
       </div>
       {expanded ? <StepDetail step={step} /> : null}
       {expanded && step.branchTracks?.length ? (
         <div className="ml-8 space-y-3 border-l border-[#9b7500] pl-4">
           {step.branchTracks.map((branch) => (
-            <div key={branch.id} className="rounded border border-[#4d3a00] bg-[#111005] p-3">
-              <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#ffb000]">
+            <div key={branch.id} className="rounded border border-[#4d3a00] bg-secondary p-3">
+              <div className="mb-2 flex items-center justify-between text-xs font-bold text-brand-ink">
                 <span>Branch: {branch.label}</span>
                 <div className="flex items-center gap-3">
-                  <button className="text-[#00c9a7]" onClick={() => onAddBranchStep(branch)}>
+                  <button className="text-brand-ink" onClick={() => onAddBranchStep(branch)}>
                     + Add branch step
                   </button>
-                  <button className="text-[#ff8f8f]" onClick={() => onDeleteBranch(branch)}>
+                  <button className="text-foreground" onClick={() => onDeleteBranch(branch)}>
                     <Trash2 size={13} />
                   </button>
                 </div>
@@ -364,21 +364,21 @@ function StepCard({
               {branch.steps.length ? (
                 <div className="space-y-2">
                   {branch.steps.map((branchStep) => (
-                    <div key={branchStep.id} data-testid={`workflow-branch-step-${branchStep.id}`} className="group/branch flex items-center gap-3 rounded border border-[#1b2633] bg-[#080c12] px-3 py-2 text-xs text-[#d3dce8]">
+                    <div key={branchStep.id} data-testid={`workflow-branch-step-${branchStep.id}`} className="group/branch flex items-center gap-3 rounded border border-border bg-background px-3 py-2 text-xs text-foreground">
                       <button className="min-w-0 flex-1 text-left" onClick={() => onEditBranchStep(branchStep)}>
                         {branchStep.label}
-                        {branchStep.duration ? <span className="ml-2 text-[#52657f]">{branchStep.duration}</span> : null}
+                        {branchStep.duration ? <span className="ml-2 text-muted-foreground">{branchStep.duration}</span> : null}
                       </button>
-                      <button className="hidden text-[#ff8f8f] group-hover/branch:block" onClick={() => onDeleteBranchStep(branchStep)}>
+                      <button className="hidden text-foreground group-hover/branch:block" onClick={() => onDeleteBranchStep(branchStep)}>
                         <Trash2 size={13} />
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="rounded border border-dashed border-[#3a2d07] p-3 text-center text-xs text-[#52657f]">No steps yet.</div>
+                <div className="rounded border border-dashed border-[#3a2d07] p-3 text-center text-xs text-muted-foreground">No steps yet.</div>
               )}
-              <div className="mt-2 text-center text-[10px] text-[#52657f]">returns to main flow</div>
+              <div className="mt-2 text-center text-[14px] text-muted-foreground">returns to main flow</div>
             </div>
           ))}
         </div>
@@ -418,29 +418,29 @@ function WorkflowColumn({
   const percent = workflow.steps.length ? Math.round((done / workflow.steps.length) * 100) : 0;
   return (
     <section className="space-y-3">
-      <div className="rounded border border-[#1b2633] bg-[#0b1118] p-4">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-[#52657f]">Experimental workflow</div>
+      <div className="rounded border border-border bg-background p-4">
+        <div className="text-[14px] uppercase tracking-[0.3em] text-muted-foreground">Experimental workflow</div>
         <div className="mt-2 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-[#d3dce8]">{workflow.title}</h2>
-            <p className="mt-1 text-xs text-[#52657f]">{workflow.description}</p>
+            <h2 className="text-lg font-bold text-foreground">{workflow.title}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">{workflow.description}</p>
           </div>
-          <div className="text-right text-xs text-[#52657f]">
+          <div className="text-right text-xs text-muted-foreground">
             {done}/{workflow.steps.length} done
-            <div className="mt-1 text-[#00c9a7]">{percent}%</div>
+            <div className="mt-1 text-brand-ink">{percent}%</div>
           </div>
         </div>
-        <div className="mt-4 h-1 rounded bg-[#1b2633]">
+        <div className="mt-4 h-1 rounded bg-secondary">
           <div className="h-1 rounded bg-[#00c9a7]" style={{ width: `${percent}%` }} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button data-testid={`workflow-add-step-${workflow.id}`} className="rounded border border-[#00c9a7]/50 px-3 py-2 text-[10px] font-bold uppercase text-[#00c9a7]" onClick={() => onAdd({ workflowId: workflow.id, afterStepId: null })}>
+          <button data-testid={`workflow-add-step-${workflow.id}`} className="rounded border border-[#00c9a7]/50 px-3 py-2 text-[14px] font-bold uppercase text-brand-ink" onClick={() => onAdd({ workflowId: workflow.id, afterStepId: null })}>
             + Add step
           </button>
-          <button data-testid={`workflow-standardize-${workflow.id}`} className="rounded border border-[#00c9a7]/50 px-3 py-2 text-[10px] font-bold uppercase text-[#00c9a7]" onClick={() => onStandardize(workflow)}>
+          <button data-testid={`workflow-standardize-${workflow.id}`} className="rounded border border-[#00c9a7]/50 px-3 py-2 text-[14px] font-bold uppercase text-brand-ink" onClick={() => onStandardize(workflow)}>
             Standardize
           </button>
-          <button className="rounded border border-[#ff6b6b]/40 px-3 py-2 text-[10px] font-bold uppercase text-[#ff8f8f]" onClick={() => onDeleteWorkflow({ kind: "workflow", workflowId: workflow.id, label: workflow.title })}>
+          <button className="rounded border border-[#ff6b6b]/40 px-3 py-2 text-[14px] font-bold uppercase text-foreground" onClick={() => onDeleteWorkflow({ kind: "workflow", workflowId: workflow.id, label: workflow.title })}>
             Delete workflow
           </button>
         </div>
@@ -462,7 +462,7 @@ function WorkflowColumn({
         />
       ))}
       {workflow.steps.length === 0 ? (
-        <button className="w-full rounded border border-dashed border-[#1b2633] bg-[#080c12] p-8 text-sm text-[#52657f]" onClick={() => onAdd({ workflowId: workflow.id, afterStepId: null })}>
+        <button className="w-full rounded border border-dashed border-border bg-background p-8 text-sm text-muted-foreground" onClick={() => onAdd({ workflowId: workflow.id, afterStepId: null })}>
           Blank workflow - add the first step.
         </button>
       ) : null}
@@ -502,22 +502,22 @@ function AddStepModal({
   if (!target) return null;
   return (
     <div data-testid="add-step-modal" className="fixed inset-0 z-50 grid place-items-center bg-black/70">
-      <div className="max-h-[86vh] w-[560px] overflow-y-auto rounded border border-[#1b2633] bg-[#080c12] p-5">
+      <div className="max-h-[86vh] w-[560px] overflow-y-auto rounded border border-border bg-background p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#d3dce8]">Add new step</h3>
+          <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-foreground">Add new step</h3>
           <button onClick={onClose}><X size={16} /></button>
         </div>
-        <label className="mb-3 block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+        <label className="mb-3 block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
           Source
-          <select data-testid="add-step-source" className="mt-2 w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={source} onChange={(event) => setSource(event.target.value as "manual" | "standardized")}>
+          <select data-testid="add-step-source" className="mt-2 w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={source} onChange={(event) => setSource(event.target.value as "manual" | "standardized")}>
             <option value="manual">Manual step</option>
             <option value="standardized">Standardized workflow</option>
           </select>
         </label>
         {source === "standardized" ? (
-          <label className="mb-3 block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">
+          <label className="mb-3 block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">
             Standardized workflow
-            <select data-testid="add-step-standardized-workflow" className="mt-2 w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={standardizedWorkflowId} onChange={(event) => setStandardizedWorkflowId(event.target.value)}>
+            <select data-testid="add-step-standardized-workflow" className="mt-2 w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={standardizedWorkflowId} onChange={(event) => setStandardizedWorkflowId(event.target.value)}>
               {standardized.map((workflow) => <option key={workflow.id} value={workflow.id}>{workflow.title}</option>)}
             </select>
           </label>
@@ -534,7 +534,7 @@ function AddStepModal({
           />
         )}
         <div className="mt-4 flex gap-2">
-          <button className="flex-1 rounded border border-[#1b2633] py-2 text-xs uppercase text-[#7d90aa]" onClick={onClose}>Cancel</button>
+          <button className="flex-1 rounded border border-border py-2 text-xs uppercase text-muted-foreground" onClick={onClose}>Cancel</button>
           <button className="flex-1 rounded bg-[#00c9a7] py-2 text-xs font-bold uppercase text-[#080c12]" onClick={() => onSubmit(target, {
             source,
             step: {
@@ -581,11 +581,11 @@ function AddBranchStepModal({
   if (!target) return null;
   return (
     <div data-testid="add-branch-step-modal" className="fixed inset-0 z-50 grid place-items-center bg-black/70">
-      <div className="max-h-[86vh] w-[560px] overflow-y-auto rounded border border-[#4d3a00] bg-[#080c12] p-5">
+      <div className="max-h-[86vh] w-[560px] overflow-y-auto rounded border border-[#4d3a00] bg-background p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#d3dce8]">Add branch step</h3>
-            <p className="mt-1 text-xs text-[#7d90aa]">{target.branchLabel}</p>
+            <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-foreground">Add branch step</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{target.branchLabel}</p>
           </div>
           <button onClick={onClose}><X size={16} /></button>
         </div>
@@ -600,7 +600,7 @@ function AddBranchStepModal({
           onParamsChange={setParams}
         />
         <div className="mt-4 flex gap-2">
-          <button className="flex-1 rounded border border-[#1b2633] py-2 text-xs uppercase text-[#7d90aa]" onClick={onClose}>Cancel</button>
+          <button className="flex-1 rounded border border-border py-2 text-xs uppercase text-muted-foreground" onClick={onClose}>Cancel</button>
           <button className="flex-1 rounded bg-[#9b7500] py-2 text-xs font-bold uppercase text-[#080c12]" onClick={() => onSubmit(target, {
             ...step,
             label: step.label.trim(),
@@ -641,29 +641,29 @@ function BranchModal({
   if (!target) return null;
   return (
     <div data-testid="branch-modal" className="fixed inset-0 z-50 grid place-items-center bg-black/70">
-      <div className="w-[440px] rounded border border-[#1b2633] bg-[#080c12] p-5">
+      <div className="w-[440px] rounded border border-border bg-background p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#d3dce8]">Diverge branch</h3>
+          <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-foreground">Diverge branch</h3>
           <button onClick={onClose}><X size={16} /></button>
         </div>
-        <label className="mb-3 block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">Source
-          <select data-testid="branch-source" className="mt-2 w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={source} onChange={(event) => setSource(event.target.value as "manual" | "standardized")}>
+        <label className="mb-3 block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">Source
+          <select data-testid="branch-source" className="mt-2 w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={source} onChange={(event) => setSource(event.target.value as "manual" | "standardized")}>
             <option value="manual">Manual branch</option>
             <option value="standardized">Standardized workflow</option>
           </select>
         </label>
-        <label className="mb-3 block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">Branch label
-          <input className="mt-2 w-full rounded border border-[#b88700] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Troubleshooting branch" />
+        <label className="mb-3 block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">Branch label
+          <input className="mt-2 w-full rounded border border-[#b88700] bg-secondary p-2 text-sm text-foreground" value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Troubleshooting branch" />
         </label>
         {source === "standardized" ? (
-          <label className="mb-3 block text-[10px] uppercase tracking-[0.2em] text-[#5c718d]">Standardized workflow
-            <select data-testid="branch-standardized-workflow" className="mt-2 w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={standardizedWorkflowId} onChange={(event) => setStandardizedWorkflowId(event.target.value)}>
+          <label className="mb-3 block text-[14px] uppercase tracking-[0.2em] text-muted-foreground">Standardized workflow
+            <select data-testid="branch-standardized-workflow" className="mt-2 w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={standardizedWorkflowId} onChange={(event) => setStandardizedWorkflowId(event.target.value)}>
               {standardized.map((workflow) => <option key={workflow.id} value={workflow.id}>{workflow.title}</option>)}
             </select>
           </label>
         ) : null}
         <div className="mt-4 flex gap-2">
-          <button className="flex-1 rounded border border-[#1b2633] py-2 text-xs uppercase text-[#7d90aa]" onClick={onClose}>Cancel</button>
+          <button className="flex-1 rounded border border-border py-2 text-xs uppercase text-muted-foreground" onClick={onClose}>Cancel</button>
           <button className="flex-1 rounded bg-[#9b7500] py-2 text-xs font-bold uppercase text-[#080c12]" onClick={() => onSubmit(target, { source, label, standardizedWorkflowId })}>
             Create branch
           </button>
@@ -696,31 +696,31 @@ function EditStepModal({
   }, [editing]);
   if (!editing || !step) return null;
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-[480px] border-l border-[#1b2633] bg-[#080c12] p-5 shadow-2xl">
+    <div className="fixed inset-y-0 right-0 z-50 w-[480px] border-l border-border bg-background p-5 shadow-2xl">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#d3dce8]">Edit step</h3>
+        <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-foreground">Edit step</h3>
         <button onClick={onClose}><X size={16} /></button>
       </div>
       <div className="space-y-3 overflow-y-auto pb-20">
-        <input aria-label="Edit step name" className="w-full rounded border border-[#007a6c] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.label} onChange={(event) => setStep({ ...step, label: event.target.value })} />
-        <input className="w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.sublabel ?? ""} onChange={(event) => setStep({ ...step, sublabel: event.target.value })} placeholder="Sublabel" />
+        <input aria-label="Edit step name" className="w-full rounded border border-[#007a6c] bg-secondary p-2 text-sm text-foreground" value={step.label} onChange={(event) => setStep({ ...step, label: event.target.value })} />
+        <input className="w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={step.sublabel ?? ""} onChange={(event) => setStep({ ...step, sublabel: event.target.value })} placeholder="Sublabel" />
         <div className="grid grid-cols-2 gap-2">
-          <select className="rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.status} onChange={(event) => setStep({ ...step, status: event.target.value as StepStatus })}>
+          <select className="rounded border border-border bg-secondary p-2 text-sm text-foreground" value={step.status} onChange={(event) => setStep({ ...step, status: event.target.value as StepStatus })}>
             <option value="pending">pending</option>
             <option value="running">running</option>
             <option value="complete">complete</option>
             <option value="error">error</option>
           </select>
-          <input className="rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.duration ?? ""} onChange={(event) => setStep({ ...step, duration: event.target.value })} placeholder="Duration" />
+          <input className="rounded border border-border bg-secondary p-2 text-sm text-foreground" value={step.duration ?? ""} onChange={(event) => setStep({ ...step, duration: event.target.value })} placeholder="Duration" />
         </div>
-        <textarea className="min-h-[90px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.procedureMarkdown ?? ""} onChange={(event) => setStep({ ...step, procedureMarkdown: event.target.value })} placeholder="Procedure" />
-        <textarea className="min-h-[100px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-xs text-[#d3dce8]" value={inputs} onChange={(event) => setInputs(event.target.value)} placeholder="Inputs: type | name | value | note" />
-        <textarea className="min-h-[80px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-xs text-[#d3dce8]" value={params} onChange={(event) => setParams(event.target.value)} placeholder="Parameters: label | value" />
-        <textarea className="min-h-[100px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-xs text-[#d3dce8]" value={outputs} onChange={(event) => setOutputs(event.target.value)} placeholder="Outputs: type | name | value | note" />
-        <textarea className="min-h-[80px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={step.notes ?? ""} onChange={(event) => setStep({ ...step, notes: event.target.value })} placeholder="Notes" />
+        <textarea className="min-h-[90px] w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={step.procedureMarkdown ?? ""} onChange={(event) => setStep({ ...step, procedureMarkdown: event.target.value })} placeholder="Procedure" />
+        <textarea className="min-h-[100px] w-full rounded border border-border bg-secondary p-2 text-xs text-foreground" value={inputs} onChange={(event) => setInputs(event.target.value)} placeholder="Inputs: type | name | value | note" />
+        <textarea className="min-h-[80px] w-full rounded border border-border bg-secondary p-2 text-xs text-foreground" value={params} onChange={(event) => setParams(event.target.value)} placeholder="Parameters: label | value" />
+        <textarea className="min-h-[100px] w-full rounded border border-border bg-secondary p-2 text-xs text-foreground" value={outputs} onChange={(event) => setOutputs(event.target.value)} placeholder="Outputs: type | name | value | note" />
+        <textarea className="min-h-[80px] w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={step.notes ?? ""} onChange={(event) => setStep({ ...step, notes: event.target.value })} placeholder="Notes" />
       </div>
-      <div className="absolute bottom-0 left-0 right-0 flex gap-2 border-t border-[#1b2633] bg-[#080c12] p-5">
-        <button className="flex-1 rounded border border-[#1b2633] py-2 text-xs uppercase text-[#7d90aa]" onClick={onClose}>Cancel</button>
+      <div className="absolute bottom-0 left-0 right-0 flex gap-2 border-t border-border bg-background p-5">
+        <button className="flex-1 rounded border border-border py-2 text-xs uppercase text-muted-foreground" onClick={onClose}>Cancel</button>
         <button className="flex-1 rounded bg-[#00c9a7] py-2 text-xs font-bold uppercase text-[#080c12]" onClick={() => onSave(editing.workflow.id, { ...step, inputs: parseItems(inputs), outputs: parseItems(outputs), parameters: parseParams(params) })}>
           Save step
         </button>
@@ -751,13 +751,13 @@ function StandardizeModal({
   if (!workflow) return null;
   return (
     <div data-testid="standardize-modal" className="fixed inset-0 z-50 grid place-items-center bg-black/70">
-      <div className="w-[480px] rounded border border-[#1b2633] bg-[#080c12] p-5">
-        <h3 className="mb-4 text-sm font-bold uppercase tracking-[0.12em] text-[#d3dce8]">Standardize workflow</h3>
-        <input className="mb-3 w-full rounded border border-[#007a6c] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={title} onChange={(event) => setTitle(event.target.value)} />
-        <textarea className="mb-3 min-h-[90px] w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={description} onChange={(event) => setDescription(event.target.value)} />
-        <input className="w-full rounded border border-[#1b2633] bg-[#121c27] p-2 text-sm text-[#d3dce8]" value={tags} onChange={(event) => setTags(event.target.value)} placeholder="tags, comma, separated" />
+      <div className="w-[480px] rounded border border-border bg-background p-5">
+        <h3 className="mb-4 text-sm font-bold uppercase tracking-[0.12em] text-foreground">Standardize workflow</h3>
+        <input className="mb-3 w-full rounded border border-[#007a6c] bg-secondary p-2 text-sm text-foreground" value={title} onChange={(event) => setTitle(event.target.value)} />
+        <textarea className="mb-3 min-h-[90px] w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={description} onChange={(event) => setDescription(event.target.value)} />
+        <input className="w-full rounded border border-border bg-secondary p-2 text-sm text-foreground" value={tags} onChange={(event) => setTags(event.target.value)} placeholder="tags, comma, separated" />
         <div className="mt-4 flex gap-2">
-          <button className="flex-1 rounded border border-[#1b2633] py-2 text-xs uppercase text-[#7d90aa]" onClick={onClose}>Cancel</button>
+          <button className="flex-1 rounded border border-border py-2 text-xs uppercase text-muted-foreground" onClick={onClose}>Cancel</button>
           <button className="flex-1 rounded bg-[#00c9a7] py-2 text-xs font-bold uppercase text-[#080c12]" onClick={() => onSubmit(workflow, title, description, csv(tags))}>
             Save standard
           </button>
@@ -949,15 +949,15 @@ export default function WorkflowPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#080c12] p-8 font-mono text-[#d3dce8]">
+    <main className="min-h-screen bg-background p-8 font-mono text-foreground">
       <div className="mx-auto max-w-[1500px]">
-        <div className="mb-6 text-[10px] uppercase tracking-[0.3em] text-[#52657f]">Workflow / experimental workflows</div>
+        <div className="mb-6 text-[14px] uppercase tracking-[0.3em] text-muted-foreground">Workflow / experimental workflows</div>
         <WorkflowTypeNavigator projects={projects.filter((project) => project.id !== "project-shared-methods")} workflows={workflows} selectedProjectId={selectedProjectId} selectedWorkflowId={selectedWorkflow?.id ?? null} onSelectProject={selectProject} onSelectWorkflow={setSelectedWorkflowId} onCreateType={() => setTypeCreateOpen(true)} onCreateBatch={() => setBatchCreateOpen(true)} />
         <div className="mb-8 flex items-start justify-between">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.3em] text-[#52657f]">Workflow schematic</div>
+            <div className="text-[14px] uppercase tracking-[0.3em] text-muted-foreground">Workflow schematic</div>
             <h1 className="mt-2 text-2xl font-bold">{selectedProject?.title ?? "Experimental Workflows"}</h1>
-            <p className="mt-2 text-sm text-[#52657f]">{selectedProject?.description ?? "Select a project to edit its workflow."}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{selectedProject?.description ?? "Select a project to edit its workflow."}</p>
           </div>
           {selectedProject && selectedWorkflow && selectedWorkflow.steps.length === 0 ? (
             <button className="rounded bg-[#00c9a7] px-4 py-3 text-xs font-bold uppercase text-[#080c12]" onClick={() => void saveChange(() => startBlankWorkflow(selectedProject))}>
@@ -965,7 +965,7 @@ export default function WorkflowPage() {
             </button>
           ) : null}
         </div>
-        {error ? <div role="alert" className="fixed bottom-5 left-5 z-[60] max-w-sm rounded border border-red-500/40 bg-red-950 p-4 text-sm text-red-200">{error}</div> : null}
+        {error ? <div role="alert" className="fixed bottom-5 left-5 z-[60] max-w-sm rounded border border-red-500/40 bg-card p-4 text-sm text-red-200">{error}</div> : null}
         <div className="mt-8">
           {selectedWorkflow ? (
             <WorkflowColumn
@@ -987,7 +987,7 @@ export default function WorkflowPage() {
               onDeleteWorkflow={setDeleteTarget}
               onStandardize={setStandardizeTarget}
             />
-          ) : <div className="rounded border border-dashed border-[#1b2633] p-8 text-center text-sm text-[#52657f]">Create a batch to start authoring a workflow.</div>}
+          ) : <div className="rounded border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Create a batch to start authoring a workflow.</div>}
         </div>
       </div>
       <AddStepModal target={addTarget} standardized={standardized} onClose={() => setAddTarget(null)} onSubmit={(target, payload) => void saveChange(() => handleAdd(target, payload))} />
@@ -1011,12 +1011,12 @@ export default function WorkflowPage() {
 function TypeCreateModal({ open, onClose, onSubmit }: { open: boolean; onClose: () => void; onSubmit: (payload: { title: string; code: string; description: string }) => void }) {
   const [title, setTitle] = useState(""); const [code, setCode] = useState(""); const [description, setDescription] = useState("");
   if (!open) return null;
-  return <div className="fixed inset-0 z-50 grid place-items-center bg-black/70"><div className="w-[440px] rounded border border-[#1b2633] bg-[#080c12] p-5"><h3 className="text-sm font-bold uppercase text-[#d3dce8]">New workflow type</h3><input className="mt-4 w-full rounded border border-[#1b2633] bg-[#121c27] p-2" placeholder="Protein or workflow type" value={title} onChange={(event) => setTitle(event.target.value)} /><input className="mt-3 w-full rounded border border-[#1b2633] bg-[#121c27] p-2" placeholder="Type code" value={code} onChange={(event) => setCode(event.target.value)} /><textarea className="mt-3 w-full rounded border border-[#1b2633] bg-[#121c27] p-2" placeholder="Description" value={description} onChange={(event) => setDescription(event.target.value)} /><div className="mt-4 flex gap-2"><button className="flex-1 rounded border border-[#1b2633] py-2 text-xs" onClick={onClose}>Cancel</button><button className="flex-1 rounded bg-[#00c9a7] py-2 text-xs font-bold text-[#080c12]" disabled={!title || !code} onClick={() => onSubmit({ title, code, description })}>Create type</button></div></div></div>;
+  return <div className="fixed inset-0 z-50 grid place-items-center bg-black/70"><div className="w-[440px] rounded border border-border bg-background p-5"><h3 className="text-sm font-bold uppercase text-foreground">New workflow type</h3><input className="mt-4 w-full rounded border border-border bg-secondary p-2" placeholder="Protein or workflow type" value={title} onChange={(event) => setTitle(event.target.value)} /><input className="mt-3 w-full rounded border border-border bg-secondary p-2" placeholder="Type code" value={code} onChange={(event) => setCode(event.target.value)} /><textarea className="mt-3 w-full rounded border border-border bg-secondary p-2" placeholder="Description" value={description} onChange={(event) => setDescription(event.target.value)} /><div className="mt-4 flex gap-2"><button className="flex-1 rounded border border-border py-2 text-xs" onClick={onClose}>Cancel</button><button className="flex-1 rounded bg-[#00c9a7] py-2 text-xs font-bold text-[#080c12]" disabled={!title || !code} onClick={() => onSubmit({ title, code, description })}>Create type</button></div></div></div>;
 }
 
 function BatchCreateModal({ open, standardized, onClose, onSubmit }: { open: boolean; standardized: WorkflowRecord[]; onClose: () => void; onSubmit: (payload: { title: string; standardizedWorkflowId: string }) => void }) {
   const [title, setTitle] = useState(""); const [source, setSource] = useState("blank"); const [standardizedWorkflowId, setStandardizedWorkflowId] = useState("");
   useEffect(() => { if (open) { setTitle(""); setSource("blank"); setStandardizedWorkflowId(standardized[0]?.id ?? ""); } }, [open, standardized]);
   if (!open) return null;
-  return <div className="fixed inset-0 z-50 grid place-items-center bg-black/70"><div className="w-[440px] rounded border border-[#1b2633] bg-[#080c12] p-5"><h3 className="text-sm font-bold uppercase text-[#d3dce8]">New batch</h3><input className="mt-4 w-full rounded border border-[#1b2633] bg-[#121c27] p-2" placeholder="Batch name" value={title} onChange={(event) => setTitle(event.target.value)} /><label className="mt-3 block text-xs text-[#7d90aa]">Start with<select className="mt-1 w-full rounded border border-[#1b2633] bg-[#121c27] p-2" value={source} onChange={(event) => setSource(event.target.value)}><option value="blank">Blank batch</option><option value="standard">Standardized template</option></select></label>{source === "standard" ? <select className="mt-3 w-full rounded border border-[#1b2633] bg-[#121c27] p-2" value={standardizedWorkflowId} onChange={(event) => setStandardizedWorkflowId(event.target.value)}>{standardized.map((workflow) => <option key={workflow.id} value={workflow.id}>{workflow.title}</option>)}</select> : null}<div className="mt-4 flex gap-2"><button className="flex-1 rounded border border-[#1b2633] py-2 text-xs" onClick={onClose}>Cancel</button><button className="flex-1 rounded bg-[#00c9a7] py-2 text-xs font-bold text-[#080c12]" onClick={() => onSubmit({ title, standardizedWorkflowId: source === "standard" ? standardizedWorkflowId : "" })}>Create batch</button></div></div></div>;
+  return <div className="fixed inset-0 z-50 grid place-items-center bg-black/70"><div className="w-[440px] rounded border border-border bg-background p-5"><h3 className="text-sm font-bold uppercase text-foreground">New batch</h3><input className="mt-4 w-full rounded border border-border bg-secondary p-2" placeholder="Batch name" value={title} onChange={(event) => setTitle(event.target.value)} /><label className="mt-3 block text-xs text-muted-foreground">Start with<select className="mt-1 w-full rounded border border-border bg-secondary p-2" value={source} onChange={(event) => setSource(event.target.value)}><option value="blank">Blank batch</option><option value="standard">Standardized template</option></select></label>{source === "standard" ? <select className="mt-3 w-full rounded border border-border bg-secondary p-2" value={standardizedWorkflowId} onChange={(event) => setStandardizedWorkflowId(event.target.value)}>{standardized.map((workflow) => <option key={workflow.id} value={workflow.id}>{workflow.title}</option>)}</select> : null}<div className="mt-4 flex gap-2"><button className="flex-1 rounded border border-border py-2 text-xs" onClick={onClose}>Cancel</button><button className="flex-1 rounded bg-[#00c9a7] py-2 text-xs font-bold text-[#080c12]" onClick={() => onSubmit({ title, standardizedWorkflowId: source === "standard" ? standardizedWorkflowId : "" })}>Create batch</button></div></div></div>;
 }

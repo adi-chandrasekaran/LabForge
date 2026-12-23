@@ -15,10 +15,10 @@ import {
 } from "../api";
 
 const STATUS_CFG: Record<string, { label: string; text: string; bg: string }> = {
-  active: { label: "ACTIVE", text: "text-[#00c9a7]", bg: "bg-[#00c9a7]/10 border-[#00c9a7]/25" },
+  active: { label: "ACTIVE", text: "text-brand-ink", bg: "bg-[#00c9a7]/10 border-[#00c9a7]/25" },
   complete: { label: "COMPLETE", text: "text-emerald-400", bg: "bg-emerald-400/10 border-emerald-400/25" },
   paused: { label: "PAUSED", text: "text-amber-400", bg: "bg-amber-400/10 border-amber-400/25" },
-  archived: { label: "ARCHIVED", text: "text-slate-500", bg: "bg-transparent border-slate-700/30" },
+  archived: { label: "ARCHIVED", text: "text-muted-foreground", bg: "bg-transparent border-border" },
 };
 
 const FILTERS = ["ALL", "ACTIVE", "COMPLETE", "PAUSED", "ARCHIVED"] as const;
@@ -193,21 +193,21 @@ export default function ProjectsPage() {
     : [];
 
   const inputCls =
-    "w-full bg-secondary border border-border text-[11px] font-mono text-foreground rounded-sm px-2 py-1.5 focus:outline-none focus:border-[#00c9a7]/50";
+    "w-full bg-secondary border border-border text-[15px] font-mono text-foreground rounded-sm px-2 py-1.5 focus:outline-none focus:border-[#00c9a7]/50";
 
   return (
     <div className="min-h-full bg-background px-7 py-7" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
       <div className="flex items-start justify-between mb-6 gap-4 flex-wrap">
         <div>
-          <div className="text-[9px] font-mono tracking-[0.25em] text-muted-foreground mb-1">LAB NOTEBOOK</div>
+          <div className="text-[13px] font-mono tracking-[0.25em] text-muted-foreground mb-1">LAB NOTEBOOK</div>
           <h1 className="text-xl font-mono font-semibold text-foreground">Projects</h1>
-          <p className="text-[10px] font-mono text-muted-foreground mt-1">
+          <p className="text-[14px] font-mono text-muted-foreground mt-1">
             {projects.length} total · {projects.filter((project) => project.status === "active").length} active
           </p>
         </div>
         <button
           onClick={() => setNewOpen(true)}
-          className="flex items-center gap-2 bg-[#00c9a7] hover:bg-[#00b899] text-[#080c12] text-[10px] font-mono font-semibold px-3 py-2 rounded-sm transition-colors"
+          className="flex items-center gap-2 bg-[#00c9a7] hover:bg-[#00b899] text-[#080c12] text-[14px] font-mono font-semibold px-3 py-2 rounded-sm transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
           NEW PROJECT
@@ -216,8 +216,8 @@ export default function ProjectsPage() {
 
       {error && (
         <div className="border border-red-400/25 rounded-sm bg-red-400/10 px-4 py-4 mb-5">
-          <div className="text-[10px] font-mono text-red-300">Projects API error</div>
-          <div className="text-[10px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
+          <div className="text-[14px] font-mono text-red-300">Projects API error</div>
+          <div className="text-[14px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
         </div>
       )}
 
@@ -228,9 +228,9 @@ export default function ProjectsPage() {
               key={item}
               type="button"
               onClick={() => setFilter(item)}
-              className={`text-[9px] font-mono px-2.5 py-1 rounded-sm border transition-colors ${
+              className={`text-[13px] font-mono px-2.5 py-1 rounded-sm border transition-colors ${
                 filter === item
-                  ? "bg-[#00c9a7]/10 border-[#00c9a7]/25 text-[#00c9a7]"
+                  ? "bg-[#00c9a7]/10 border-[#00c9a7]/25 text-brand-ink"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -241,7 +241,7 @@ export default function ProjectsPage() {
         <div className="relative ml-auto">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
           <input
-            className="bg-secondary border border-border text-[11px] font-mono text-foreground rounded-sm pl-7 pr-3 py-1.5 w-48 focus:outline-none focus:border-[#00c9a7]/50 placeholder:text-muted-foreground/40"
+            className="bg-secondary border border-border text-[15px] font-mono text-foreground rounded-sm pl-7 pr-3 py-1.5 w-48 focus:outline-none focus:border-[#00c9a7]/50 placeholder:text-muted-foreground/40"
             placeholder="Search projects..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -250,13 +250,13 @@ export default function ProjectsPage() {
       </div>
 
       {loading ? (
-        <div className="border border-border rounded-sm bg-card px-4 py-5 text-[11px] font-mono text-muted-foreground">
+        <div className="border border-border rounded-sm bg-card px-4 py-5 text-[15px] font-mono text-muted-foreground">
           Loading projects...
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <FolderOpen className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
-          <div className="text-[11px] font-mono text-muted-foreground">No projects match your filter</div>
+          <div className="text-[15px] font-mono text-muted-foreground">No projects match your filter</div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -270,8 +270,8 @@ export default function ProjectsPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[11px] font-mono text-foreground font-medium leading-snug">{project.title}</div>
-                    <div className="text-[9px] font-mono text-muted-foreground mt-0.5">
+                    <div className="text-[15px] font-mono text-foreground font-medium leading-snug">{project.title}</div>
+                    <div className="text-[13px] font-mono text-muted-foreground mt-0.5">
                       {project.code} · Owner: {project.ownerDisplayName ?? "Unassigned"}
                     </div>
                   </div>
@@ -287,19 +287,19 @@ export default function ProjectsPage() {
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
-                    <span className={`flex-shrink-0 text-[8px] font-mono tracking-wider border px-1.5 py-0.5 rounded-sm ${status.bg} ${status.text}`}>
+                    <span className={`flex-shrink-0 text-[12px] font-mono tracking-wider border px-1.5 py-0.5 rounded-sm ${status.bg} ${status.text}`}>
                       {status.label}
                     </span>
                   </div>
                 </div>
 
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed line-clamp-3">
+                <p className="text-[14px] font-mono text-muted-foreground leading-relaxed line-clamp-3">
                   {project.description || "No description yet."}
                 </p>
 
                 <div className="flex flex-wrap gap-1">
                   {project.tags.map((tag) => (
-                    <span key={tag} className="text-[8px] font-mono text-muted-foreground border border-border px-1.5 py-0.5 rounded-sm">
+                    <span key={tag} className="text-[12px] font-mono text-muted-foreground border border-border px-1.5 py-0.5 rounded-sm">
                       {tag}
                     </span>
                   ))}
@@ -307,11 +307,11 @@ export default function ProjectsPage() {
 
                 <div className="pt-2 border-t border-border">
                   <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-3 text-[9px] font-mono text-muted-foreground">
+                    <div className="flex items-center gap-3 text-[13px] font-mono text-muted-foreground">
                       <span>{project.experimentCount} experiment{project.experimentCount !== 1 ? "s" : ""}</span>
                       <span>{project.workflowCount} workflow run{project.workflowCount !== 1 ? "s" : ""}</span>
                     </div>
-                    <span className="text-[10px] font-mono text-foreground font-semibold">{project.progressPercent}%</span>
+                    <span className="text-[14px] font-mono text-foreground font-semibold">{project.progressPercent}%</span>
                   </div>
                   <div className="h-1 bg-border rounded-full overflow-hidden">
                     <div
@@ -319,7 +319,7 @@ export default function ProjectsPage() {
                       style={{ width: `${project.progressPercent}%` }}
                     />
                   </div>
-                  <div className="text-[9px] font-mono text-muted-foreground mt-1.5">
+                  <div className="text-[13px] font-mono text-muted-foreground mt-1.5">
                     Updated {project.updatedAt.slice(0, 10)}
                   </div>
                 </div>
@@ -344,7 +344,7 @@ export default function ProjectsPage() {
             </div>
             <div className="space-y-3">
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-1">PROJECT NAME *</div>
+                <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-1">PROJECT NAME *</div>
                 <input
                   className={inputCls}
                   placeholder="e.g. ANC2 Crystallography"
@@ -353,7 +353,7 @@ export default function ProjectsPage() {
                 />
               </div>
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-1">PROJECT CODE *</div>
+                <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-1">PROJECT CODE *</div>
                 <input
                   className={inputCls}
                   placeholder="e.g. XRAY-2026-08"
@@ -362,7 +362,7 @@ export default function ProjectsPage() {
                 />
               </div>
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-1">DESCRIPTION</div>
+                <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-1">DESCRIPTION</div>
                 <textarea
                   className={inputCls + " min-h-[64px] resize-none"}
                   placeholder="Brief protocol description..."
@@ -371,7 +371,7 @@ export default function ProjectsPage() {
                 />
               </div>
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-1">TAGS (comma-separated)</div>
+                <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-1">TAGS (comma-separated)</div>
                 <input
                   className={inputCls}
                   placeholder="protein, NMR, structural"
@@ -383,7 +383,7 @@ export default function ProjectsPage() {
                 <button
                   type="button"
                   onClick={() => setNewOpen(false)}
-                  className="flex-1 text-[10px] font-mono text-muted-foreground border border-border rounded-sm py-1.5 hover:bg-secondary transition-colors"
+                  className="flex-1 text-[14px] font-mono text-muted-foreground border border-border rounded-sm py-1.5 hover:bg-secondary transition-colors"
                 >
                   CANCEL
                 </button>
@@ -391,7 +391,7 @@ export default function ProjectsPage() {
                   type="button"
                   disabled={!form.title || !form.code || saving}
                   onClick={() => void addProject()}
-                  className="flex-1 text-[10px] font-mono text-[#080c12] bg-[#00c9a7] hover:bg-[#00b899] disabled:opacity-40 rounded-sm py-1.5 font-semibold transition-colors"
+                  className="flex-1 text-[14px] font-mono text-[#080c12] bg-[#00c9a7] hover:bg-[#00b899] disabled:opacity-40 rounded-sm py-1.5 font-semibold transition-colors"
                 >
                   {saving ? "CREATING..." : "CREATE PROJECT"}
                 </button>
@@ -410,7 +410,7 @@ export default function ProjectsPage() {
           >
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-muted-foreground">PROJECT DETAIL</div>
+                <div className="text-[13px] font-mono tracking-widest text-muted-foreground">PROJECT DETAIL</div>
                 <div className="text-sm font-mono font-medium text-foreground">
                   {detailLoading ? "Loading..." : detailForm?.title ?? "Project"}
                 </div>
@@ -424,7 +424,7 @@ export default function ProjectsPage() {
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div>
-                    <div className="mb-1 text-[9px] font-mono tracking-widest text-muted-foreground">PROJECT NAME</div>
+                    <div className="mb-1 text-[13px] font-mono tracking-widest text-muted-foreground">PROJECT NAME</div>
                     <input
                       className={inputCls}
                       value={detailForm.title}
@@ -434,14 +434,14 @@ export default function ProjectsPage() {
                     />
                   </div>
                   <div>
-                    <div className="mb-1 text-[9px] font-mono tracking-widest text-muted-foreground">PROJECT CODE</div>
+                    <div className="mb-1 text-[13px] font-mono tracking-widest text-muted-foreground">PROJECT CODE</div>
                     <input className={inputCls} value={detailForm.code} disabled />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_180px]">
                   <div>
-                    <div className="mb-1 text-[9px] font-mono tracking-widest text-muted-foreground">DESCRIPTION / NOTES</div>
+                    <div className="mb-1 text-[13px] font-mono tracking-widest text-muted-foreground">DESCRIPTION / NOTES</div>
                     <textarea
                       className={inputCls + " min-h-[110px] resize-none"}
                       value={detailForm.description}
@@ -452,7 +452,7 @@ export default function ProjectsPage() {
                   </div>
                   <div className="space-y-3">
                     <div>
-                      <div className="mb-1 text-[9px] font-mono tracking-widest text-muted-foreground">STATUS</div>
+                      <div className="mb-1 text-[13px] font-mono tracking-widest text-muted-foreground">STATUS</div>
                       <select
                         className={inputCls}
                         value={detailForm.status}
@@ -467,7 +467,7 @@ export default function ProjectsPage() {
                       </select>
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] font-mono tracking-widest text-muted-foreground">TAGS</div>
+                      <div className="mb-1 text-[13px] font-mono tracking-widest text-muted-foreground">TAGS</div>
                       <input
                         className={inputCls}
                         value={detailForm.tags}
@@ -481,15 +481,15 @@ export default function ProjectsPage() {
 
                 <div className="rounded-sm border border-border bg-card p-4">
                   <div className="mb-3 flex items-center gap-2">
-                    <UserCog className="h-3.5 w-3.5 text-[#00c9a7]" />
-                    <div className="text-[10px] font-mono text-foreground">PROJECT ACCESS</div>
+                    <UserCog className="h-3.5 w-3.5 text-brand-ink" />
+                    <div className="text-[14px] font-mono text-foreground">PROJECT ACCESS</div>
                   </div>
                   <div className="space-y-2">
                     {detailForm.members.map((member) => (
                       <div key={member.userId} className="grid grid-cols-[minmax(0,1fr)_130px_32px] gap-2 rounded-sm border border-border bg-background px-3 py-2">
                         <div className="min-w-0">
-                          <div className="truncate text-[10px] font-mono text-foreground">{member.displayName}</div>
-                          <div className="truncate text-[8px] font-mono text-muted-foreground">
+                          <div className="truncate text-[14px] font-mono text-foreground">{member.displayName}</div>
+                          <div className="truncate text-[12px] font-mono text-muted-foreground">
                             {member.email} · {member.labRole}
                           </div>
                         </div>
@@ -605,7 +605,7 @@ export default function ProjectsPage() {
                         },
                       )
                     }
-                    className="flex items-center gap-2 rounded-sm border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[10px] font-mono text-red-300 transition-colors hover:bg-red-500/15"
+                    className="flex items-center gap-2 rounded-sm border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[14px] font-mono text-red-300 transition-colors hover:bg-red-500/15"
                   >
                     <Trash2 className="h-3 w-3" />
                     DELETE PROJECT
@@ -614,7 +614,7 @@ export default function ProjectsPage() {
                     <button
                       type="button"
                       onClick={() => setDetailOpen(false)}
-                      className="rounded-sm border border-border px-3 py-1.5 text-[10px] font-mono text-muted-foreground transition-colors hover:bg-secondary"
+                      className="rounded-sm border border-border px-3 py-1.5 text-[14px] font-mono text-muted-foreground transition-colors hover:bg-secondary"
                     >
                       CLOSE
                     </button>
@@ -622,7 +622,7 @@ export default function ProjectsPage() {
                       type="button"
                       disabled={saving}
                       onClick={() => void saveProjectDetail()}
-                      className="rounded-sm border border-[#00c9a7] bg-[#00c9a7] px-3 py-1.5 text-[10px] font-mono font-semibold text-[#080c12] transition-colors hover:bg-[#00b899] disabled:opacity-40"
+                      className="rounded-sm border border-[#00c9a7] bg-[#00c9a7] px-3 py-1.5 text-[14px] font-mono font-semibold text-[#080c12] transition-colors hover:bg-[#00b899] disabled:opacity-40"
                     >
                       {saving ? "SAVING..." : "SAVE PROJECT"}
                     </button>

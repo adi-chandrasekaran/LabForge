@@ -15,6 +15,7 @@ import {
   type UserRecord,
 } from "./api";
 import LocalSignIn from "./pages/LocalSignIn";
+import ThemeToggle from "./components/ThemeToggle";
 
 const NAV = [
   { path: "/", label: "HOME", icon: Home },
@@ -134,10 +135,10 @@ export default function Root() {
       <aside className="w-14 md:w-52 flex-shrink-0 border-r border-border bg-card flex flex-col">
         {/* Logo */}
         <div className="px-4 py-4 border-b border-border flex items-center gap-2">
-          <FlaskConical className="w-4 h-4 text-[#00c9a7]" />
+          <FlaskConical className="w-4 h-4 text-brand-ink" />
           <div className="hidden md:block">
-            <div className="text-[11px] font-mono font-semibold text-foreground tracking-tight">NMR lab</div>
-            <div className="text-[9px] font-mono text-muted-foreground tracking-widest">v0.9.4</div>
+            <div className="text-[15px] font-mono font-semibold text-foreground tracking-tight">NMR lab</div>
+            <div className="text-[13px] font-mono text-muted-foreground tracking-widest">v0.9.4</div>
           </div>
         </div>
 
@@ -149,9 +150,9 @@ export default function Root() {
               to={path}
               aria-label={label}
               title={label}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-[10px] font-mono tracking-wider transition-all duration-100 group ${
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-[14px] font-mono tracking-wider transition-all duration-100 group ${
                 isActive(path)
-                  ? "bg-[#00c9a7]/10 text-[#00c9a7] border border-[#00c9a7]/25"
+                  ? "bg-[#00c9a7]/10 text-brand-ink border border-[#00c9a7]/25"
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary border border-transparent"
               }`}
             >
@@ -163,38 +164,40 @@ export default function Root() {
 
         </nav>
 
+        <div className="border-t border-border px-2 py-2"><ThemeToggle /></div>
+
         {/* Footer */}
         <div className="hidden px-4 py-3 border-t border-border md:block">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-sm bg-[#00c9a7]/20 border border-[#00c9a7]/30 flex items-center justify-center">
-              <span className="text-[9px] font-mono text-[#00c9a7] font-semibold">{initials}</span>
+              <span className="text-[13px] font-mono text-brand-ink font-semibold">{initials}</span>
             </div>
             <div>
-              <div className="text-[10px] font-mono text-foreground">{user?.displayName ?? "Chen, Y."}</div>
-              <div className="text-[9px] font-mono text-muted-foreground">{user?.role ?? "professor"}</div>
+              <div className="text-[14px] font-mono text-foreground">{user?.displayName ?? "Chen, Y."}</div>
+              <div className="text-[13px] font-mono text-muted-foreground">{user?.role ?? "professor"}</div>
             </div>
           </div>
-          {syncStatus?.authBackend === "local" && <button type="button" onClick={() => void logoutLocalAccount().then(() => window.location.reload())} className="mt-3 flex items-center gap-2 text-[9px] text-muted-foreground hover:text-foreground"><LogOut className="h-3 w-3" />SIGN OUT</button>}
+          {syncStatus?.authBackend === "local" && <button type="button" onClick={() => void logoutLocalAccount().then(() => window.location.reload())} className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground"><LogOut className="h-3 w-3" />SIGN OUT</button>}
           <div className="mt-3 rounded-sm border border-border bg-secondary/30 px-2.5 py-2">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-[#00c9a7]">{syncLabel}</div>
-                <div className="text-[8px] font-mono text-muted-foreground">{syncMeta}</div>
+                <div className="text-[13px] font-mono tracking-widest text-brand-ink">{syncLabel}</div>
+                <div className="text-[12px] font-mono text-muted-foreground">{syncMeta}</div>
               </div>
               <button
                 type="button"
                 onClick={() => void handleSyncAttempt()}
                 disabled={syncBusy}
-                className="inline-flex items-center gap-1 rounded-sm border border-border px-1.5 py-1 text-[8px] font-mono text-muted-foreground transition hover:text-foreground disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-sm border border-border px-1.5 py-1 text-[12px] font-mono text-muted-foreground transition hover:text-foreground disabled:opacity-50"
               >
                 <RefreshCcw className={`h-3 w-3 ${syncBusy ? "animate-spin" : ""}`} />
                 SYNC
               </button>
             </div>
-            <div className="mt-1 text-[8px] font-mono text-muted-foreground">
+            <div className="mt-1 text-[12px] font-mono text-muted-foreground">
               {syncStatus?.pendingChanges ?? 0} pending • {syncTimestampLabel}
             </div>
-            <div className="mt-1 text-[8px] font-mono text-muted-foreground line-clamp-3">
+            <div className="mt-1 text-[12px] font-mono text-muted-foreground line-clamp-3">
               {syncStatus?.message ?? "Sync status unavailable."}
             </div>
           </div>

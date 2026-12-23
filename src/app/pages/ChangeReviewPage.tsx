@@ -31,18 +31,18 @@ export default function ChangeReviewPage() {
       <div>
         <ClipboardCheck className="mb-3 text-teal-300" size={25} />
         <h1 className="text-3xl font-semibold tracking-tight">Change review</h1>
-        <p className="mt-2 text-sm text-slate-400">Review and apply the changes prepared by your assistant.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Review and apply the changes prepared by your assistant.</p>
       </div>
       <div className="flex items-center gap-3">
-        <Link className="text-sm text-slate-400 hover:text-white" to={selected ? "/change-review" : "/workflow-drafts"}>{selected ? "All changes" : "Earlier workflow drafts"}</Link>
+        <Link className="text-sm text-muted-foreground hover:text-foreground" to={selected ? "/change-review" : "/workflow-drafts"}>{selected ? "All changes" : "Earlier workflow drafts"}</Link>
         <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}><RefreshCw size={14} /> Refresh</Button>
       </div>
     </header>
     {error && <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-200">{error}</p>}
-    {loading && <p role="status" className="text-sm text-slate-400">Loading change sets…</p>}
-    {!loading && !error && items.length === 0 && <div className="rounded-2xl border border-dashed border-white/15 px-6 py-14 text-center">
+    {loading && <p role="status" className="text-sm text-muted-foreground">Loading change sets…</p>}
+    {!loading && !error && items.length === 0 && <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
       <h2 className="text-lg font-medium">No changes to review</h2>
-      <p className="mt-2 text-sm text-slate-400">Ask the assistant to update a project, workflow, or research record.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Ask the assistant to update a project, workflow, or research record.</p>
       <Link className="mt-4 inline-block text-sm text-teal-200 underline" to="/assistant">Open assistant</Link>
     </div>}
     <div className="space-y-4">

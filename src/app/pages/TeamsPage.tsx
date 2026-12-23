@@ -39,7 +39,7 @@ function formatTimestamp(value?: string) {
 }
 
 const inputCls =
-  "w-full bg-secondary border border-border text-[11px] font-mono text-foreground rounded-sm px-2 py-1.5 focus:outline-none focus:border-[#00c9a7]/50 placeholder:text-muted-foreground/40";
+  "w-full bg-secondary border border-border text-[15px] font-mono text-foreground rounded-sm px-2 py-1.5 focus:outline-none focus:border-[#00c9a7]/50 placeholder:text-muted-foreground/40";
 
 export default function TeamsPage() {
   const [channels, setChannels] = useState<ChatChannelRecord[]>([]);
@@ -342,9 +342,9 @@ export default function TeamsPage() {
     <div className="min-h-full bg-background px-7 py-7" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
       <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
         <div>
-          <div className="text-[9px] font-mono tracking-[0.25em] text-muted-foreground mb-1">LAB DISPATCH</div>
+          <div className="text-[13px] font-mono tracking-[0.25em] text-muted-foreground mb-1">LAB DISPATCH</div>
           <h1 className="text-xl font-mono font-semibold text-foreground">Teams & Chats</h1>
-          <p className="text-[10px] font-mono text-muted-foreground mt-1">
+          <p className="text-[14px] font-mono text-muted-foreground mt-1">
             Shared channels on this LabForge server for workflows, experiments, and troubleshooting notes.
           </p>
         </div>
@@ -352,7 +352,7 @@ export default function TeamsPage() {
           type="button"
           onClick={() => setChannelDialogOpen(true)}
           data-testid="open-new-channel"
-          className="flex items-center gap-2 bg-[#00c9a7] hover:bg-[#00b899] text-[#080c12] text-[10px] font-mono font-semibold px-3 py-2 rounded-sm transition-colors"
+          className="flex items-center gap-2 bg-[#00c9a7] hover:bg-[#00b899] text-[#080c12] text-[14px] font-mono font-semibold px-3 py-2 rounded-sm transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
           NEW CHANNEL
@@ -361,30 +361,30 @@ export default function TeamsPage() {
 
       {error && (
         <div className="border border-red-400/25 rounded-sm bg-red-400/10 px-4 py-4 mb-5">
-          <div className="text-[10px] font-mono text-red-300">Teams API error</div>
-          <div className="text-[10px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
+          <div className="text-[14px] font-mono text-red-300">Teams API error</div>
+          <div className="text-[14px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
         </div>
       )}
-      {backendMismatch && <div role="alert" className="mb-5 rounded-sm border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[10px] text-amber-200">The backend is still running an older LabForge version. Run <code>make stop</code> and <code>make start</code> from the LabForge source folder, then refresh this page.</div>}
+      {backendMismatch && <div role="alert" className="mb-5 rounded-sm border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[14px] text-amber-200">The backend is still running an older LabForge version. Run <code>make stop</code> and <code>make start</code> from the LabForge source folder, then refresh this page.</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-[320px_minmax(0,1fr)] gap-4">
         <aside className="border border-border rounded-sm bg-card min-h-[680px]">
           <div className="px-4 py-4 border-b border-border">
-            <div className="flex items-center gap-2 text-[10px] font-mono text-foreground">
-              <Users className="w-3.5 h-3.5 text-[#00c9a7]" />
+            <div className="flex items-center gap-2 text-[14px] font-mono text-foreground">
+              <Users className="w-3.5 h-3.5 text-brand-ink" />
               LAB CHANNELS
             </div>
-            <div className="text-[9px] font-mono text-muted-foreground mt-1">
+            <div className="text-[13px] font-mono text-muted-foreground mt-1">
               {channels.length} channel{channels.length !== 1 ? "s" : ""} available
             </div>
           </div>
           <div className="p-2 space-y-2">
             {loadingChannels ? (
-              <div className="px-3 py-3 text-[10px] font-mono text-muted-foreground">Loading channels...</div>
+              <div className="px-3 py-3 text-[14px] font-mono text-muted-foreground">Loading channels...</div>
             ) : channels.length === 0 ? (
               <div className="px-3 py-6 text-center">
                 <Hash className="w-5 h-5 text-muted-foreground mx-auto mb-2" />
-                <div className="text-[10px] font-mono text-muted-foreground">No channels yet.</div>
+                <div className="text-[14px] font-mono text-muted-foreground">No channels yet.</div>
               </div>
             ) : (
               channels.map((channel) => {
@@ -405,17 +405,17 @@ export default function TeamsPage() {
                         data-testid={`channel-${channel.id}`}
                         className="min-w-0 flex-1 text-left"
                       >
-                        <div className="flex items-center gap-2 text-[11px] font-mono text-foreground">
-                          <Hash className="w-3 h-3 text-[#00c9a7]" />
+                        <div className="flex items-center gap-2 text-[15px] font-mono text-foreground">
+                          <Hash className="w-3 h-3 text-brand-ink" />
                           <span className="truncate">{channel.name}</span>
                         </div>
-                        <div className="text-[9px] font-mono text-muted-foreground mt-1 line-clamp-2">
+                        <div className="text-[13px] font-mono text-muted-foreground mt-1 line-clamp-2">
                           {channel.topic || "No topic set."}
                         </div>
                       </button>
                       <div className="flex items-start gap-2">
-                        <div className="pt-0.5 text-[8px] font-mono text-muted-foreground">{channel.messageCount}</div>
-                        {(me?.role === "professor" || channel.createdById === me?.id) && <button type="button" onClick={() => { setEditChannel(channel); setEditChannelForm({ name: channel.name, topic: channel.topic }); }} aria-label={`Edit channel ${channel.name}`} className="text-muted-foreground hover:text-[#00c9a7]"><Pencil className="h-3 w-3" /></button>}
+                        <div className="pt-0.5 text-[12px] font-mono text-muted-foreground">{channel.messageCount}</div>
+                        {(me?.role === "professor" || channel.createdById === me?.id) && <button type="button" onClick={() => { setEditChannel(channel); setEditChannelForm({ name: channel.name, topic: channel.topic }); }} aria-label={`Edit channel ${channel.name}`} className="text-muted-foreground hover:text-brand-ink"><Pencil className="h-3 w-3" /></button>}
                         {(me?.role === "professor" || channel.createdById === me?.id) && <button
                           type="button"
                           onClick={() => setDeleteTarget({ kind: "channel", channel })}
@@ -426,7 +426,7 @@ export default function TeamsPage() {
                         </button>}
                       </div>
                     </div>
-                    <div className="text-[8px] font-mono text-muted-foreground mt-2">
+                    <div className="text-[12px] font-mono text-muted-foreground mt-2">
                       {formatTimestamp(channel.lastMessageAt)}
                     </div>
                   </div>
@@ -436,11 +436,11 @@ export default function TeamsPage() {
           </div>
           <div className="border-t border-border p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[10px] font-semibold">LAB MEMBERS</div>
-              {localAccounts && me?.role === "professor" && <button type="button" onClick={() => setMemberDialogOpen(true)} className="flex items-center gap-1 text-[9px] text-[#00c9a7]"><UserPlus className="h-3 w-3" />ADD</button>}
+              <div className="text-[14px] font-semibold">LAB MEMBERS</div>
+              {localAccounts && me?.role === "professor" && <button type="button" onClick={() => setMemberDialogOpen(true)} className="flex items-center gap-1 text-[13px] text-brand-ink"><UserPlus className="h-3 w-3" />ADD</button>}
             </div>
-            <div className="mt-2 space-y-2">{members.map(member => <div key={member.id} className="flex items-center justify-between gap-2 text-[9px]"><span>{member.displayName}{member.id === me?.id ? " (you)" : ""}<span className="block text-muted-foreground">{member.role.replaceAll("_", " ")}{!member.isActive ? " · inactive" : localAccounts && !member.canSignIn ? " · no login yet" : ""}</span></span>{localAccounts && me?.role === "professor" && member.id !== me.id && member.canSignIn && <button type="button" onClick={() => void toggleMember(member)} className="text-[#00c9a7]">{member.isActive ? "Deactivate" : "Reactivate"}</button>}</div>)}</div>
-            {!localAccounts && <p className="mt-3 text-[9px] text-amber-300">Single-user preview. Start with local accounts to let members sign in separately.</p>}
+            <div className="mt-2 space-y-2">{members.map(member => <div key={member.id} className="flex items-center justify-between gap-2 text-[13px]"><span>{member.displayName}{member.id === me?.id ? " (you)" : ""}<span className="block text-muted-foreground">{member.role.replaceAll("_", " ")}{!member.isActive ? " · inactive" : localAccounts && !member.canSignIn ? " · no login yet" : ""}</span></span>{localAccounts && me?.role === "professor" && member.id !== me.id && member.canSignIn && <button type="button" onClick={() => void toggleMember(member)} className="text-brand-ink">{member.isActive ? "Deactivate" : "Reactivate"}</button>}</div>)}</div>
+            {!localAccounts && <p className="mt-3 text-[13px] text-amber-300">Single-user preview. Start with local accounts to let members sign in separately.</p>}
           </div>
         </aside>
 
@@ -448,29 +448,29 @@ export default function TeamsPage() {
           <div className="px-5 py-4 border-b border-border">
             {selectedChannel ? (
               <>
-                <div className="flex items-center gap-2 text-[11px] font-mono text-foreground">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#00c9a7]" />
+                <div className="flex items-center gap-2 text-[15px] font-mono text-foreground">
+                  <MessageSquare className="w-3.5 h-3.5 text-brand-ink" />
                   <span>#{selectedChannel.name}</span>
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground mt-1">
+                <div className="text-[14px] font-mono text-muted-foreground mt-1">
                   {selectedChannel.topic || "No topic set for this channel."}
                 </div>
-                <div className="mt-2 flex items-center gap-1 text-[8px] text-muted-foreground"><RefreshCw className="h-3 w-3" />Updates every 5 seconds</div>
+                <div className="mt-2 flex items-center gap-1 text-[12px] text-muted-foreground"><RefreshCw className="h-3 w-3" />Updates every 5 seconds</div>
               </>
             ) : (
-              <div className="text-[10px] font-mono text-muted-foreground">Choose or create a channel to begin.</div>
+              <div className="text-[14px] font-mono text-muted-foreground">Choose or create a channel to begin.</div>
             )}
           </div>
 
           <div className="flex-1 px-5 py-5 space-y-3 overflow-y-auto">
             {!selectedChannel ? (
-              <div className="h-full flex items-center justify-center text-[10px] font-mono text-muted-foreground">
+              <div className="h-full flex items-center justify-center text-[14px] font-mono text-muted-foreground">
                 No channel selected.
               </div>
             ) : loadingMessages ? (
-              <div className="text-[10px] font-mono text-muted-foreground">Loading messages...</div>
+              <div className="text-[14px] font-mono text-muted-foreground">Loading messages...</div>
             ) : messages.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-[10px] font-mono text-muted-foreground">
+              <div className="h-full flex items-center justify-center text-[14px] font-mono text-muted-foreground">
                 No messages in this channel yet.
               </div>
             ) : (
@@ -478,28 +478,28 @@ export default function TeamsPage() {
                 <article key={message.id} className="group border border-border rounded-sm bg-background px-4 py-3">
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
-                      <div className="text-[10px] font-mono text-foreground">
+                      <div className="text-[14px] font-mono text-foreground">
                         {message.authorDisplayName || "Unknown author"}
                       </div>
-                      <div className="text-[8px] font-mono text-muted-foreground mt-0.5">
+                      <div className="text-[12px] font-mono text-muted-foreground mt-0.5">
                         {formatTimestamp(message.createdAt)}
                       </div>
                     </div>
                     {(message.referencedWorkflowTitle || message.referencedExperimentTitle) && (
                       <div className="flex flex-wrap gap-1 justify-end">
                         {message.referencedWorkflowTitle && (
-                          <span className="text-[8px] font-mono text-cyan-300 border border-cyan-400/20 bg-cyan-400/10 px-1.5 py-0.5 rounded-sm">
+                          <span className="text-[12px] font-mono text-cyan-300 border border-cyan-400/20 bg-cyan-400/10 px-1.5 py-0.5 rounded-sm">
                             workflow · {message.referencedWorkflowTitle}
                           </span>
                         )}
                         {message.referencedExperimentTitle && (
-                          <span className="text-[8px] font-mono text-violet-300 border border-violet-400/20 bg-violet-400/10 px-1.5 py-0.5 rounded-sm">
+                          <span className="text-[12px] font-mono text-violet-300 border border-violet-400/20 bg-violet-400/10 px-1.5 py-0.5 rounded-sm">
                             experiment · {message.referencedExperimentTitle}
                           </span>
                         )}
                       </div>
                     )}
-                    {(message.authorId === me?.id || me?.role === "professor") && <button type="button" onClick={() => { setEditMessage(message); setEditMessageBody(message.body); }} aria-label={`Edit message from ${message.authorDisplayName || "Unknown author"}`} className="text-muted-foreground hover:text-[#00c9a7]"><Pencil className="h-3 w-3" /></button>}
+                    {(message.authorId === me?.id || me?.role === "professor") && <button type="button" onClick={() => { setEditMessage(message); setEditMessageBody(message.body); }} aria-label={`Edit message from ${message.authorDisplayName || "Unknown author"}`} className="text-muted-foreground hover:text-brand-ink"><Pencil className="h-3 w-3" /></button>}
                     {(message.authorId === me?.id || me?.role === "professor") && <button
                       type="button"
                       onClick={() => setDeleteTarget({ kind: "message", message })}
@@ -510,7 +510,7 @@ export default function TeamsPage() {
                     </button>}
                   </div>
 
-                  <p className="text-[10px] font-mono text-foreground/90 whitespace-pre-wrap leading-relaxed">
+                  <p className="text-[14px] font-mono text-foreground/90 whitespace-pre-wrap leading-relaxed">
                     {message.body}
                   </p>
 
@@ -529,7 +529,7 @@ export default function TeamsPage() {
                             alt={attachment.filename}
                             className="w-28 h-28 object-cover block"
                           />
-                          <div className="px-2 py-1 text-[8px] font-mono text-muted-foreground truncate max-w-28">
+                          <div className="px-2 py-1 text-[12px] font-mono text-muted-foreground truncate max-w-28">
                             {attachment.filename}
                           </div>
                         </a>
@@ -582,7 +582,7 @@ export default function TeamsPage() {
             </div>
 
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <label className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground cursor-pointer">
+              <label className="flex items-center gap-2 text-[14px] font-mono text-muted-foreground cursor-pointer">
                 <span className="inline-flex items-center gap-1 border border-border rounded-sm px-2 py-1 hover:bg-secondary transition-colors">
                   <ImagePlus className="w-3 h-3" />
                   ATTACH IMAGE
@@ -603,7 +603,7 @@ export default function TeamsPage() {
                 onClick={() => void handleSendMessage()}
                 data-testid="chat-send-message"
                 disabled={!selectedChannel || !messageForm.body.trim() || sendingMessage}
-                className="flex items-center gap-2 bg-[#00c9a7] hover:bg-[#00b899] disabled:opacity-40 text-[#080c12] text-[10px] font-mono font-semibold px-3 py-2 rounded-sm transition-colors"
+                className="flex items-center gap-2 bg-[#00c9a7] hover:bg-[#00b899] disabled:opacity-40 text-[#080c12] text-[14px] font-mono font-semibold px-3 py-2 rounded-sm transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />
                 {sendingMessage ? "POSTING..." : "POST MESSAGE"}
@@ -629,7 +629,7 @@ export default function TeamsPage() {
 
             <div className="space-y-3">
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-1">CHANNEL NAME *</div>
+                <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-1">CHANNEL NAME *</div>
                 <input
                   data-testid="new-channel-name"
                   className={inputCls}
@@ -639,7 +639,7 @@ export default function TeamsPage() {
                 />
               </div>
               <div>
-                <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-1">TOPIC</div>
+                <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-1">TOPIC</div>
                 <textarea
                   data-testid="new-channel-topic"
                   className={inputCls + " min-h-[72px] resize-none"}
@@ -652,7 +652,7 @@ export default function TeamsPage() {
                 <button
                   type="button"
                   onClick={() => setChannelDialogOpen(false)}
-                  className="flex-1 text-[10px] font-mono text-muted-foreground border border-border rounded-sm py-1.5 hover:bg-secondary transition-colors"
+                  className="flex-1 text-[14px] font-mono text-muted-foreground border border-border rounded-sm py-1.5 hover:bg-secondary transition-colors"
                 >
                   CANCEL
                 </button>
@@ -661,7 +661,7 @@ export default function TeamsPage() {
                   disabled={!channelForm.name.trim() || creatingChannel}
                   onClick={() => void handleCreateChannel()}
                   data-testid="confirm-create-channel"
-                  className="flex-1 text-[10px] font-mono text-[#080c12] bg-[#00c9a7] hover:bg-[#00b899] disabled:opacity-40 rounded-sm py-1.5 font-semibold transition-colors"
+                  className="flex-1 text-[14px] font-mono text-[#080c12] bg-[#00c9a7] hover:bg-[#00b899] disabled:opacity-40 rounded-sm py-1.5 font-semibold transition-colors"
                 >
                   {creatingChannel ? "CREATING..." : "CREATE CHANNEL"}
                 </button>
@@ -674,22 +674,22 @@ export default function TeamsPage() {
         <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
           <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl">
             <Dialog.Title className="text-sm font-semibold">Add a lab member</Dialog.Title>
-            <Dialog.Description className="mt-2 text-[10px] text-muted-foreground">Create an account on this LabForge server. Share the temporary password privately and ask the member to sign in.</Dialog.Description>
+            <Dialog.Description className="mt-2 text-[14px] text-muted-foreground">Create an account on this LabForge server. Share the temporary password privately and ask the member to sign in.</Dialog.Description>
             <form onSubmit={event => { event.preventDefault(); void handleCreateMember(); }} className="mt-4 space-y-3">
-              <label className="block text-[10px]">Name<input required maxLength={120} className={inputCls + " mt-1"} value={memberForm.display_name} onChange={event => setMemberForm({ ...memberForm, display_name: event.target.value })} /></label>
-              <label className="block text-[10px]">Email<input required type="email" className={inputCls + " mt-1"} value={memberForm.email} onChange={event => setMemberForm({ ...memberForm, email: event.target.value })} /></label>
-              <label className="block text-[10px]">Role<select className={inputCls + " mt-1"} value={memberForm.role} onChange={event => setMemberForm({ ...memberForm, role: event.target.value })}><option value="phd">PhD student</option><option value="post_doc">Postdoc</option><option value="professor">Professor</option><option value="student">Student</option><option value="intern">Intern</option></select></label>
-              <label className="block text-[10px]">Initial password<input required type="password" minLength={12} maxLength={256} className={inputCls + " mt-1"} value={memberForm.password} onChange={event => setMemberForm({ ...memberForm, password: event.target.value })} /></label>
-              <div className="flex justify-end gap-2"><button type="button" onClick={() => setMemberDialogOpen(false)} className="rounded border border-border px-3 py-2 text-[10px]">Cancel</button><button disabled={memberBusy} className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12] disabled:opacity-50">{memberBusy ? "Adding…" : "Create account"}</button></div>
+              <label className="block text-[14px]">Name<input required maxLength={120} className={inputCls + " mt-1"} value={memberForm.display_name} onChange={event => setMemberForm({ ...memberForm, display_name: event.target.value })} /></label>
+              <label className="block text-[14px]">Email<input required type="email" className={inputCls + " mt-1"} value={memberForm.email} onChange={event => setMemberForm({ ...memberForm, email: event.target.value })} /></label>
+              <label className="block text-[14px]">Role<select className={inputCls + " mt-1"} value={memberForm.role} onChange={event => setMemberForm({ ...memberForm, role: event.target.value })}><option value="phd">PhD student</option><option value="post_doc">Postdoc</option><option value="professor">Professor</option><option value="student">Student</option><option value="intern">Intern</option></select></label>
+              <label className="block text-[14px]">Initial password<input required type="password" minLength={12} maxLength={256} className={inputCls + " mt-1"} value={memberForm.password} onChange={event => setMemberForm({ ...memberForm, password: event.target.value })} /></label>
+              <div className="flex justify-end gap-2"><button type="button" onClick={() => setMemberDialogOpen(false)} className="rounded border border-border px-3 py-2 text-[14px]">Cancel</button><button disabled={memberBusy} className="rounded bg-[#00c9a7] px-3 py-2 text-[14px] font-semibold text-[#080c12] disabled:opacity-50">{memberBusy ? "Adding…" : "Create account"}</button></div>
             </form>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
       <Dialog.Root open={!!editChannel} onOpenChange={open => { if (!open) setEditChannel(null); }}>
-        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl"><Dialog.Title className="text-sm font-semibold">Edit channel</Dialog.Title><form onSubmit={event => { event.preventDefault(); void saveChannelEdit(); }} className="mt-4 space-y-3"><label className="block text-[10px]">Name<input required maxLength={80} className={inputCls + " mt-1"} value={editChannelForm.name} onChange={event => setEditChannelForm({ ...editChannelForm, name: event.target.value })} /></label><label className="block text-[10px]">Topic<textarea maxLength={500} className={inputCls + " mt-1"} value={editChannelForm.topic} onChange={event => setEditChannelForm({ ...editChannelForm, topic: event.target.value })} /></label><button disabled={editBusy} className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12]">Save channel</button></form></Dialog.Content></Dialog.Portal>
+        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl"><Dialog.Title className="text-sm font-semibold">Edit channel</Dialog.Title><form onSubmit={event => { event.preventDefault(); void saveChannelEdit(); }} className="mt-4 space-y-3"><label className="block text-[14px]">Name<input required maxLength={80} className={inputCls + " mt-1"} value={editChannelForm.name} onChange={event => setEditChannelForm({ ...editChannelForm, name: event.target.value })} /></label><label className="block text-[14px]">Topic<textarea maxLength={500} className={inputCls + " mt-1"} value={editChannelForm.topic} onChange={event => setEditChannelForm({ ...editChannelForm, topic: event.target.value })} /></label><button disabled={editBusy} className="rounded bg-[#00c9a7] px-3 py-2 text-[14px] font-semibold text-[#080c12]">Save channel</button></form></Dialog.Content></Dialog.Portal>
       </Dialog.Root>
       <Dialog.Root open={!!editMessage} onOpenChange={open => { if (!open) setEditMessage(null); }}>
-        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl"><Dialog.Title className="text-sm font-semibold">Edit message</Dialog.Title><form onSubmit={event => { event.preventDefault(); void saveMessageEdit(); }} className="mt-4 space-y-3"><label className="block text-[10px]">Message<textarea required maxLength={10000} className={inputCls + " mt-1 min-h-28"} value={editMessageBody} onChange={event => setEditMessageBody(event.target.value)} /></label><button disabled={editBusy || !editMessageBody.trim()} className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12]">Save message</button></form></Dialog.Content></Dialog.Portal>
+        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl"><Dialog.Title className="text-sm font-semibold">Edit message</Dialog.Title><form onSubmit={event => { event.preventDefault(); void saveMessageEdit(); }} className="mt-4 space-y-3"><label className="block text-[14px]">Message<textarea required maxLength={10000} className={inputCls + " mt-1 min-h-28"} value={editMessageBody} onChange={event => setEditMessageBody(event.target.value)} /></label><button disabled={editBusy || !editMessageBody.trim()} className="rounded bg-[#00c9a7] px-3 py-2 text-[14px] font-semibold text-[#080c12]">Save message</button></form></Dialog.Content></Dialog.Portal>
       </Dialog.Root>
       <ConfirmDialog
         open={!!deleteTarget}

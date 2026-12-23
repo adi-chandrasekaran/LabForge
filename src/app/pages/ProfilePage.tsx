@@ -73,24 +73,24 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-full bg-background px-7 py-7" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-      <div className="text-[9px] font-mono tracking-[0.25em] text-muted-foreground mb-6">PROFILE</div>
+      <div className="text-[13px] font-mono tracking-[0.25em] text-muted-foreground mb-6">PROFILE</div>
 
       {error && (
         <div className="border border-red-400/25 rounded-sm bg-red-400/10 px-4 py-4 mb-5">
-          <div className="text-[10px] font-mono text-red-300">Profile API error</div>
-          <div className="text-[10px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
+          <div className="text-[14px] font-mono text-red-300">Profile API error</div>
+          <div className="text-[14px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
         </div>
       )}
-      {backendMismatch && <div role="alert" className="mb-5 rounded-sm border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[10px] text-amber-200">The backend is still running an older LabForge version. Run <code>make stop</code> and <code>make start</code>, then refresh this page.</div>}
+      {backendMismatch && <div role="alert" className="mb-5 rounded-sm border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[14px] text-amber-200">The backend is still running an older LabForge version. Run <code>make stop</code> and <code>make start</code>, then refresh this page.</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
         <div className="space-y-4">
           <div className="border border-border bg-card rounded-sm p-5 text-center">
             <div className="w-16 h-16 rounded-sm bg-[#00c9a7]/20 border-2 border-[#00c9a7]/40 flex items-center justify-center mx-auto mb-3">
-              <span className="text-xl font-mono text-[#00c9a7] font-semibold">{initials}</span>
+              <span className="text-xl font-mono text-brand-ink font-semibold">{initials}</span>
             </div>
             <div className="text-base font-mono font-semibold text-foreground">{user?.displayName ?? "Loading..."}</div>
-            <div className="text-[10px] font-mono text-muted-foreground mt-0.5">
+            <div className="text-[14px] font-mono text-muted-foreground mt-0.5">
               {user ? `${formatRole(user.role)} · Structural Biology` : "Loading profile"}
             </div>
             <div className="mt-3 pt-3 border-t border-border space-y-1.5 text-left">
@@ -101,20 +101,20 @@ export default function ProfilePage() {
               ].map(({ icon: Icon, text }) => (
                 <div key={text} className="flex items-center gap-2">
                   <Icon className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-                  <span className="text-[10px] font-mono text-muted-foreground">{text}</span>
+                  <span className="text-[14px] font-mono text-muted-foreground">{text}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="border border-border bg-card rounded-sm p-4">
-            <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-3">EXPERTISE</div>
+            <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-3">EXPERTISE</div>
             <div className="flex flex-wrap gap-1.5">
               {loading ? (
-                <span className="text-[10px] font-mono text-muted-foreground">Loading expertise...</span>
+                <span className="text-[14px] font-mono text-muted-foreground">Loading expertise...</span>
               ) : (
                 (summary?.expertise ?? []).map((skill) => (
-                  <span key={skill} className="text-[9px] font-mono text-muted-foreground border border-border px-1.5 py-0.5 rounded-sm hover:border-[#00c9a7]/30 hover:text-foreground transition-colors cursor-default">
+                  <span key={skill} className="text-[13px] font-mono text-muted-foreground border border-border px-1.5 py-0.5 rounded-sm hover:border-[#00c9a7]/30 hover:text-foreground transition-colors cursor-default">
                     {skill}
                   </span>
                 ))
@@ -123,24 +123,24 @@ export default function ProfilePage() {
           </div>
           {localAccounts && <form onSubmit={(event) => void changePassword(event)} className="space-y-3 rounded-sm border border-border bg-card p-4">
             <h2 className="text-xs font-semibold">Change password</h2>
-            <label className="block text-[10px]">Current password<input required type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2" /></label>
-            <label className="block text-[10px]">New password<input required minLength={12} type="password" autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2" /></label>
-            {passwordMessage && <p role="status" className="text-[10px] text-[#00c9a7]">{passwordMessage}</p>}
-            <button className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12]">Update password</button>
+            <label className="block text-[14px]">Current password<input required type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2" /></label>
+            <label className="block text-[14px]">New password<input required minLength={12} type="password" autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2" /></label>
+            {passwordMessage && <p role="status" className="text-[14px] text-brand-ink">{passwordMessage}</p>}
+            <button className="rounded bg-[#00c9a7] px-3 py-2 text-[14px] font-semibold text-[#080c12]">Update password</button>
           </form>}
         </div>
 
         <div className="space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "EXPERIMENTS", value: summary?.experimentCount ?? 0, icon: FlaskConical, color: "text-[#00c9a7]" },
+              { label: "EXPERIMENTS", value: summary?.experimentCount ?? 0, icon: FlaskConical, color: "text-brand-ink" },
               { label: "PROTOCOLS", value: summary?.protocolCount ?? 0, icon: BookOpen, color: "text-violet-400" },
               { label: "PROJECTS", value: summary?.projectCount ?? 0, icon: Beaker, color: "text-sky-400" },
               { label: "COMPLETED", value: summary?.completedExperimentCount ?? 0, icon: Award, color: "text-amber-400" },
             ].map(({ label, value, icon: Icon, color }) => (
               <div key={label} className="border border-border bg-card rounded-sm px-4 py-3">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[9px] font-mono tracking-widest text-muted-foreground">{label}</span>
+                  <span className="text-[13px] font-mono tracking-widest text-muted-foreground">{label}</span>
                   <Icon className={`w-3.5 h-3.5 ${color}`} />
                 </div>
                 <div className={`text-2xl font-mono font-semibold ${color}`}>{loading ? "—" : value}</div>
@@ -150,27 +150,27 @@ export default function ProfilePage() {
 
           <div className="border border-border bg-card rounded-sm overflow-hidden">
             <div className="px-4 py-3 border-b border-border">
-              <div className="text-[9px] font-mono tracking-widest text-muted-foreground">ACTIVITY LOG</div>
+              <div className="text-[13px] font-mono tracking-widest text-muted-foreground">ACTIVITY LOG</div>
             </div>
             {loading ? (
-              <div className="px-4 py-5 text-[11px] font-mono text-muted-foreground">Loading activity...</div>
+              <div className="px-4 py-5 text-[15px] font-mono text-muted-foreground">Loading activity...</div>
             ) : summary && summary.recentActivity.length > 0 ? (
               summary.recentActivity.map((activity, index) => (
                 <div key={`${activity.occurredAt}-${index}`} className={`flex items-start gap-3 px-4 py-3 ${index < summary.recentActivity.length - 1 ? "border-b border-border" : ""}`}>
                   <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5 ${activity.type === "running" ? "bg-[#00c9a7] animate-pulse" : activity.type === "error" ? "bg-red-400" : "bg-emerald-400"}`} />
                   <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-mono text-foreground">{activity.message}</div>
-                    <div className="text-[9px] font-mono text-muted-foreground mt-0.5">{activity.occurredAt.slice(0, 10)}</div>
+                    <div className="text-[14px] font-mono text-foreground">{activity.message}</div>
+                    <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{activity.occurredAt.slice(0, 10)}</div>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="px-4 py-5 text-[11px] font-mono text-muted-foreground">No profile activity yet.</div>
+              <div className="px-4 py-5 text-[15px] font-mono text-muted-foreground">No profile activity yet.</div>
             )}
           </div>
 
           <div className="border border-border bg-card rounded-sm p-4">
-            <div className="text-[9px] font-mono tracking-widest text-muted-foreground mb-3">EXPERIMENT ACTIVITY · 2026</div>
+            <div className="text-[13px] font-mono tracking-widest text-muted-foreground mb-3">EXPERIMENT ACTIVITY · 2026</div>
             <div className="flex items-end gap-0.5 h-12">
               {(summary?.monthlyActivity ?? new Array(12).fill(0)).flatMap((value, monthIndex) =>
                 Array.from({ length: 4 }, (_, weekIndex) => {
@@ -191,7 +191,7 @@ export default function ProfilePage() {
             </div>
             <div className="flex justify-between mt-1">
               {["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"].map((month) => (
-                <div key={month} className="text-[8px] font-mono text-muted-foreground/50">
+                <div key={month} className="text-[12px] font-mono text-muted-foreground/50">
                   {month}
                 </div>
               ))}

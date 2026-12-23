@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { bootstrapLocalAccount, loginLocalAccount } from "../api";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function LocalSignIn({ setup }: { setup: boolean }) {
   const [email, setEmail] = useState("");
@@ -24,8 +25,9 @@ export default function LocalSignIn({ setup }: { setup: boolean }) {
   }
 
   return <main className="flex min-h-screen items-center justify-center bg-background p-5 text-foreground">
+    <div className="absolute right-5 top-5 w-40"><ThemeToggle /></div>
     <form onSubmit={(event) => void submit(event)} className="w-full max-w-sm rounded-md border border-border bg-card p-7 shadow-xl">
-      <FlaskConical className="mb-4 h-7 w-7 text-[#00c9a7]" />
+      <FlaskConical className="mb-4 h-7 w-7 text-brand-ink" />
       <h1 className="text-xl font-semibold">{setup ? "Set up your lab account" : "Sign in to LabForge"}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{setup ? "Create the first account for this local notebook. Your existing records will stay in place." : "Use the account created by your lab owner."}</p>
       {setup && <label className="mt-6 block text-sm">Your name<input required maxLength={120} value={name} onChange={event => setName(event.target.value)} className="mt-2 w-full rounded border border-border bg-background p-2" /></label>}
