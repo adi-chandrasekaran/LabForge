@@ -21,7 +21,7 @@ An existing source checkout keeps its database and uploads in its `data` directo
 python3 scripts/import-existing-notebook.py data
 ```
 
-The migration copies the database and uploads without deleting the source. It refuses to overwrite an existing standalone notebook. Log in with the email and password already attached to your saved account. Knowing an email address alone never grants access to existing data.
+The migration copies the database and uploads without deleting the source. It refuses to overwrite an existing standalone notebook. Log in with the email and password already attached to your saved account. If an older notebook has no account password yet, its first local setup must be completed on that computer before other people use the installation.
 
 ## Build from source
 
