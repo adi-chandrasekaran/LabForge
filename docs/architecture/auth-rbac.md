@@ -1,10 +1,11 @@
 # Auth And RBAC
 
-Local mode uses a mock current user through an auth adapter. Hosted mode will replace this with a Supabase-backed adapter without changing route code.
+The local launcher uses account sign-in with password hashes and server-side sessions. Each member has a separate identity on the same server. Hosted Supabase mode remains unimplemented.
 
 Current auth backends:
 
-- `mock`: implemented and used for local development.
+- `local`: implemented for local accounts and lab chat on a single server. The first account is created on the server computer.
+- `mock`: retained for isolated tests and development fixtures.
 - `supabase`: declared as a placeholder and intentionally returns `501 Not Implemented` if selected before hosted auth is built.
 
 Planned roles:

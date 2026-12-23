@@ -11,6 +11,8 @@ make start
 
 Open [LabForge](http://127.0.0.1:5173) and [API docs](http://127.0.0.1:8000/docs). The frontend proxies API calls to the backend. Use Ctrl+C or run `make stop` from another terminal. The backend and frontend logs are in `.local-run/`.
 
+The launcher enables local accounts. On first run, create the lab owner account in the browser. Existing projects and conversations stay in the same database. Use Teams & Chats to add members, then have each member sign in to the same server. The launcher binds to `127.0.0.1`, so it is accessible only on this computer. Separate laptop installations do not share messages. Back up both `data/nmr_lab.sqlite3` and `data/uploads` before relying on local records. For isolated developer fixtures, set `NMR_LAB_AUTH_BACKEND=mock` in the terminal when starting the app.
+
 If either default port is occupied, choose free ports:
 
 ```bash

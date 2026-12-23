@@ -3,9 +3,7 @@ import Root from "./Root";
 import HomePage from "./pages/HomePage";
 import ProfilePage from "./pages/ProfilePage";
 import CalculatorPage from "./pages/CalculatorPage";
-import DocsPage from "./pages/DocsPage";
 import TeamsPage from "./pages/TeamsPage";
-import AIModelPage from "./pages/AIModelPage";
 import WorkflowDraftsPage from "./pages/WorkflowDraftsPage";
 
 export const router = createBrowserRouter([
@@ -18,11 +16,10 @@ export const router = createBrowserRouter([
       { path: "workflow", lazy: async () => ({ Component: (await import("./pages/WorkflowPage")).default }) },
       { path: "standardized-workflows", lazy: async () => ({ Component: (await import("./pages/StandardizedWorkflowsPage")).default }) },
       { path: "projects", lazy: async () => ({ Component: (await import("./pages/ProjectsPage")).default }) },
-      { path: "docs", Component: DocsPage },
+      { path: "docs", lazy: async () => ({ Component: (await import("./pages/DocsPage")).default }) },
       { path: "profile", Component: ProfilePage },
       { path: "calculator", Component: CalculatorPage },
       { path: "teams", Component: TeamsPage },
-      { path: "ai-model", Component: AIModelPage },
       { path: "workflow-drafts", Component: WorkflowDraftsPage },
       { path: "assistant", lazy: async () => ({ Component: (await import("./pages/ResearchAssistantPage")).default }) },
       { path: "change-review", lazy: async () => ({ Component: (await import("./pages/ChangeReviewPage")).default }) },

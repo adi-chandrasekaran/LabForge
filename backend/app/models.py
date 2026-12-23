@@ -57,6 +57,21 @@ class User(Base):
     agent_conversations: Mapped[list["AgentConversation"]] = relationship(back_populates="owner")
 
 
+class LocalCredential(Base):
+    __tablename__ = "local_credentials"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    password_hash: Mapped[str] = mapped_column(String)
+
+
+class LocalSession(Base):
+    __tablename__ = "local_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String, primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class Project(Base):
     __tablename__ = "projects"
 

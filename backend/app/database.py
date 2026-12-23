@@ -1,5 +1,6 @@
 from collections.abc import Generator
 from typing import Optional
+from fastapi import Request
 from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from .config import get_settings
@@ -86,10 +87,11 @@ def init_db() -> None:
         db.commit()
 
 
-def get_db() -> Generator[Session, None, None]:
+def get_db(request: Request) -> Generator[Session, None, None]:
     if SessionLocal is None:
         configure_database()
     db = SessionLocal()
+    db.info["request"] = request
     try:
         yield db
     finally:

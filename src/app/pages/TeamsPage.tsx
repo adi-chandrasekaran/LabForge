@@ -1,19 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Hash, ImagePlus, MessageSquare, Plus, Send, Trash2, Users, X } from "lucide-react";
+import { Hash, ImagePlus, MessageSquare, Plus, Send, Trash2, Users, X, UserPlus, RefreshCw, Pencil } from "lucide-react";
 import ConfirmDialog from "../components/ConfirmDialog";
 import {
   createChatChannel,
+  createLocalMember,
   createChatMessage,
   deleteChatChannel,
   deleteChatMessage,
   fetchChatChannels,
   fetchChatMessages,
+  fetchCurrentUser,
+  fetchLabMembers,
+  fetchLocalAuthStatus,
+  setLocalMemberStatus,
+  updateChatChannel,
+  updateChatMessage,
   fetchExperimentReferenceOptions,
   fetchWorkflowReferenceOptions,
   uploadChatMessageAttachment,
   type ChatChannelRecord,
   type ChatMessageRecord,
+  type LabMemberRecord,
+  type UserRecord,
   type ReferenceOptionRecord,
 } from "../api";
 
@@ -52,6 +61,17 @@ export default function TeamsPage() {
     experimentId: "",
   });
   const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [members, setMembers] = useState<LabMemberRecord[]>([]);
+  const [me, setMe] = useState<UserRecord | null>(null);
+  const [localAccounts, setLocalAccounts] = useState(false);
+  const [memberDialogOpen, setMemberDialogOpen] = useState(false);
+  const [memberBusy, setMemberBusy] = useState(false);
+  const [memberForm, setMemberForm] = useState({ display_name: "", email: "", role: "phd", password: "" });
+  const [editChannel, setEditChannel] = useState<ChatChannelRecord | null>(null);
+  const [editChannelForm, setEditChannelForm] = useState({ name: "", topic: "" });
+  const [editMessage, setEditMessage] = useState<ChatMessageRecord | null>(null);
+  const [editMessageBody, setEditMessageBody] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<
     | { kind: "channel"; channel: ChatChannelRecord }
     | { kind: "message"; message: ChatMessageRecord }
@@ -70,10 +90,13 @@ export default function TeamsPage() {
       try {
         setLoadingChannels(true);
         setError(null);
-        const [nextChannels, nextWorkflowOptions, nextExperimentOptions] = await Promise.all([
+        const [nextChannels, nextWorkflowOptions, nextExperimentOptions, nextMembers, currentUser, authStatus] = await Promise.all([
           fetchChatChannels(),
           fetchWorkflowReferenceOptions(),
           fetchExperimentReferenceOptions(),
+          fetchLabMembers(),
+          fetchCurrentUser(),
+          fetchLocalAuthStatus(),
         ]);
         if (cancelled) {
           return;
@@ -82,6 +105,9 @@ export default function TeamsPage() {
         setSelectedChannelId((current) => current ?? nextChannels[0]?.id ?? null);
         setWorkflowOptions(nextWorkflowOptions);
         setExperimentOptions(nextExperimentOptions);
+        setMembers(nextMembers);
+        setMe(currentUser);
+        setLocalAccounts(authStatus.backend === "local");
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : "Failed to load teams");
@@ -132,6 +158,64 @@ export default function TeamsPage() {
     };
   }, [selectedChannelId]);
 
+  useEffect(() => {
+    if (!selectedChannelId) return;
+    let cancelled = false;
+    const interval = window.setInterval(() => {
+      void Promise.all([fetchChatChannels(), fetchChatMessages(selectedChannelId)])
+        .then(([nextChannels, nextMessages]) => {
+          if (cancelled) return;
+          setChannels(nextChannels);
+          setMessages(nextMessages);
+        })
+        .catch(() => { if (!cancelled) setError("Live updates are unavailable. Check your connection and refresh."); });
+    }, 5000);
+    return () => { cancelled = true; window.clearInterval(interval); };
+  }, [selectedChannelId]);
+
+  async function handleCreateMember() {
+    setMemberBusy(true);
+    setError(null);
+    try {
+      await createLocalMember(memberForm);
+      setMembers(await fetchLabMembers());
+      setMemberForm({ display_name: "", email: "", role: "phd", password: "" });
+      setMemberDialogOpen(false);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not add lab member");
+    } finally { setMemberBusy(false); }
+  }
+
+  async function toggleMember(member: LabMemberRecord) {
+    try {
+      setError(null);
+      await setLocalMemberStatus(member.id, !member.isActive);
+      setMembers(await fetchLabMembers());
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not update lab member"); }
+  }
+
+  async function saveChannelEdit() {
+    if (!editChannel) return;
+    setEditBusy(true);
+    try {
+      const updated = await updateChatChannel(editChannel.id, { name: editChannelForm.name.trim(), topic: editChannelForm.topic.trim() });
+      setChannels(current => current.map(channel => channel.id === updated.id ? updated : channel));
+      setEditChannel(null);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not edit channel"); }
+    finally { setEditBusy(false); }
+  }
+
+  async function saveMessageEdit() {
+    if (!editMessage || !selectedChannelId) return;
+    setEditBusy(true);
+    try {
+      const updated = await updateChatMessage(selectedChannelId, editMessage, editMessageBody.trim());
+      setMessages(current => current.map(message => message.id === updated.id ? updated : message));
+      setEditMessage(null);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not edit message"); }
+    finally { setEditBusy(false); }
+  }
+
   async function handleCreateChannel() {
     if (!channelForm.name.trim()) {
       return;
@@ -163,15 +247,11 @@ export default function TeamsPage() {
     try {
       setSendingMessage(true);
       setError(null);
-      let created = await createChatMessage(selectedChannelId, {
+      const created = await createChatMessage(selectedChannelId, {
         body: messageForm.body.trim(),
         referencedWorkflowId: messageForm.workflowId || undefined,
         referencedExperimentId: messageForm.experimentId || undefined,
       });
-      if (pendingFile) {
-        const attachment = await uploadChatMessageAttachment(selectedChannelId, created.id, pendingFile);
-        created = { ...created, attachments: [...created.attachments, attachment] };
-      }
       setMessages((current) => [...current, created]);
       setChannels((current) =>
         current.map((channel) =>
@@ -187,6 +267,14 @@ export default function TeamsPage() {
       );
       setMessageForm({ body: "", workflowId: "", experimentId: "" });
       setPendingFile(null);
+      if (pendingFile) {
+        try {
+          const attachment = await uploadChatMessageAttachment(selectedChannelId, created.id, pendingFile);
+          setMessages(current => current.map(message => message.id === created.id ? { ...message, attachments: [...message.attachments, attachment] } : message));
+        } catch (uploadError) {
+          setError(`Message posted, but its image did not upload. ${uploadError instanceof Error ? uploadError.message : "Try again."}`);
+        }
+      }
     } catch (sendError) {
       setError(sendError instanceof Error ? sendError.message : "Failed to send message");
     } finally {
@@ -252,7 +340,7 @@ export default function TeamsPage() {
           <div className="text-[9px] font-mono tracking-[0.25em] text-muted-foreground mb-1">LAB DISPATCH</div>
           <h1 className="text-xl font-mono font-semibold text-foreground">Teams & Chats</h1>
           <p className="text-[10px] font-mono text-muted-foreground mt-1">
-            Local lab channels for workflows, experiments, and troubleshooting notes.
+            Shared channels on this LabForge server for workflows, experiments, and troubleshooting notes.
           </p>
         </div>
         <button
@@ -321,14 +409,15 @@ export default function TeamsPage() {
                       </button>
                       <div className="flex items-start gap-2">
                         <div className="pt-0.5 text-[8px] font-mono text-muted-foreground">{channel.messageCount}</div>
-                        <button
+                        {(me?.role === "professor" || channel.createdById === me?.id) && <button type="button" onClick={() => { setEditChannel(channel); setEditChannelForm({ name: channel.name, topic: channel.topic }); }} aria-label={`Edit channel ${channel.name}`} className="text-muted-foreground hover:text-[#00c9a7]"><Pencil className="h-3 w-3" /></button>}
+                        {(me?.role === "professor" || channel.createdById === me?.id) && <button
                           type="button"
                           onClick={() => setDeleteTarget({ kind: "channel", channel })}
                           className="flex h-6 w-6 items-center justify-center rounded-sm border border-transparent text-muted-foreground opacity-0 transition-all hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-300 group-hover:opacity-100"
                           aria-label={`Delete channel ${channel.name}`}
                         >
                           <Trash2 className="h-3 w-3" />
-                        </button>
+                        </button>}
                       </div>
                     </div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-2">
@@ -338,6 +427,14 @@ export default function TeamsPage() {
                 );
               })
             )}
+          </div>
+          <div className="border-t border-border p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[10px] font-semibold">LAB MEMBERS</div>
+              {localAccounts && me?.role === "professor" && <button type="button" onClick={() => setMemberDialogOpen(true)} className="flex items-center gap-1 text-[9px] text-[#00c9a7]"><UserPlus className="h-3 w-3" />ADD</button>}
+            </div>
+            <div className="mt-2 space-y-2">{members.map(member => <div key={member.id} className="flex items-center justify-between gap-2 text-[9px]"><span>{member.displayName}{member.id === me?.id ? " (you)" : ""}<span className="block text-muted-foreground">{member.role.replaceAll("_", " ")}{!member.isActive ? " · inactive" : localAccounts && !member.canSignIn ? " · no login yet" : ""}</span></span>{localAccounts && me?.role === "professor" && member.id !== me.id && member.canSignIn && <button type="button" onClick={() => void toggleMember(member)} className="text-[#00c9a7]">{member.isActive ? "Deactivate" : "Reactivate"}</button>}</div>)}</div>
+            {!localAccounts && <p className="mt-3 text-[9px] text-amber-300">Single-user preview. Start with local accounts to let members sign in separately.</p>}
           </div>
         </aside>
 
@@ -352,6 +449,7 @@ export default function TeamsPage() {
                 <div className="text-[10px] font-mono text-muted-foreground mt-1">
                   {selectedChannel.topic || "No topic set for this channel."}
                 </div>
+                <div className="mt-2 flex items-center gap-1 text-[8px] text-muted-foreground"><RefreshCw className="h-3 w-3" />Updates every 5 seconds</div>
               </>
             ) : (
               <div className="text-[10px] font-mono text-muted-foreground">Choose or create a channel to begin.</div>
@@ -395,14 +493,15 @@ export default function TeamsPage() {
                         )}
                       </div>
                     )}
-                    <button
+                    {(message.authorId === me?.id || me?.role === "professor") && <button type="button" onClick={() => { setEditMessage(message); setEditMessageBody(message.body); }} aria-label={`Edit message from ${message.authorDisplayName || "Unknown author"}`} className="text-muted-foreground hover:text-[#00c9a7]"><Pencil className="h-3 w-3" /></button>}
+                    {(message.authorId === me?.id || me?.role === "professor") && <button
                       type="button"
                       onClick={() => setDeleteTarget({ kind: "message", message })}
                       className="flex h-6 w-6 items-center justify-center rounded-sm border border-transparent text-muted-foreground opacity-0 transition-all hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-300 group-hover:opacity-100"
                       aria-label={`Delete message from ${message.authorDisplayName || "Unknown author"}`}
                     >
                       <Trash2 className="h-3 w-3" />
-                    </button>
+                    </button>}
                   </div>
 
                   <p className="text-[10px] font-mono text-foreground/90 whitespace-pre-wrap leading-relaxed">
@@ -564,6 +663,27 @@ export default function TeamsPage() {
             </div>
           </Dialog.Content>
         </Dialog.Portal>
+      </Dialog.Root>
+      <Dialog.Root open={memberDialogOpen} onOpenChange={setMemberDialogOpen}>
+        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl">
+            <Dialog.Title className="text-sm font-semibold">Add a lab member</Dialog.Title>
+            <Dialog.Description className="mt-2 text-[10px] text-muted-foreground">Create an account on this LabForge server. Share the temporary password privately and ask the member to sign in.</Dialog.Description>
+            <form onSubmit={event => { event.preventDefault(); void handleCreateMember(); }} className="mt-4 space-y-3">
+              <label className="block text-[10px]">Name<input required maxLength={120} className={inputCls + " mt-1"} value={memberForm.display_name} onChange={event => setMemberForm({ ...memberForm, display_name: event.target.value })} /></label>
+              <label className="block text-[10px]">Email<input required type="email" className={inputCls + " mt-1"} value={memberForm.email} onChange={event => setMemberForm({ ...memberForm, email: event.target.value })} /></label>
+              <label className="block text-[10px]">Role<select className={inputCls + " mt-1"} value={memberForm.role} onChange={event => setMemberForm({ ...memberForm, role: event.target.value })}><option value="phd">PhD student</option><option value="post_doc">Postdoc</option><option value="professor">Professor</option><option value="student">Student</option><option value="intern">Intern</option></select></label>
+              <label className="block text-[10px]">Initial password<input required type="password" minLength={12} maxLength={256} className={inputCls + " mt-1"} value={memberForm.password} onChange={event => setMemberForm({ ...memberForm, password: event.target.value })} /></label>
+              <div className="flex justify-end gap-2"><button type="button" onClick={() => setMemberDialogOpen(false)} className="rounded border border-border px-3 py-2 text-[10px]">Cancel</button><button disabled={memberBusy} className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12] disabled:opacity-50">{memberBusy ? "Adding…" : "Create account"}</button></div>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Dialog.Root open={!!editChannel} onOpenChange={open => { if (!open) setEditChannel(null); }}>
+        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl"><Dialog.Title className="text-sm font-semibold">Edit channel</Dialog.Title><form onSubmit={event => { event.preventDefault(); void saveChannelEdit(); }} className="mt-4 space-y-3"><label className="block text-[10px]">Name<input required maxLength={80} className={inputCls + " mt-1"} value={editChannelForm.name} onChange={event => setEditChannelForm({ ...editChannelForm, name: event.target.value })} /></label><label className="block text-[10px]">Topic<textarea maxLength={500} className={inputCls + " mt-1"} value={editChannelForm.topic} onChange={event => setEditChannelForm({ ...editChannelForm, topic: event.target.value })} /></label><button disabled={editBusy} className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12]">Save channel</button></form></Dialog.Content></Dialog.Portal>
+      </Dialog.Root>
+      <Dialog.Root open={!!editMessage} onOpenChange={open => { if (!open) setEditMessage(null); }}>
+        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded border border-border bg-background p-5 shadow-2xl"><Dialog.Title className="text-sm font-semibold">Edit message</Dialog.Title><form onSubmit={event => { event.preventDefault(); void saveMessageEdit(); }} className="mt-4 space-y-3"><label className="block text-[10px]">Message<textarea required maxLength={10000} className={inputCls + " mt-1 min-h-28"} value={editMessageBody} onChange={event => setEditMessageBody(event.target.value)} /></label><button disabled={editBusy || !editMessageBody.trim()} className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12]">Save message</button></form></Dialog.Content></Dialog.Portal>
       </Dialog.Root>
       <ConfirmDialog
         open={!!deleteTarget}

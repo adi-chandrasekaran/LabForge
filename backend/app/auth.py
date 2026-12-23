@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from typing import Protocol
+from datetime import datetime, timezone
+from hashlib import sha256
+from fastapi import Request
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from .config import get_settings
-from .models import User
+from .models import LocalSession, User
 
 
 class AuthProvider(Protocol):
@@ -48,8 +51,25 @@ class SupabaseAuthProvider:
         )
 
 
+class LocalAuthProvider:
+    backend_name = "local"
+
+    def get_current_user(self, db: Session) -> User:
+        request: Request | None = db.info.get("request")
+        token = request.cookies.get("labforge_session") if request else None
+        session = db.get(LocalSession, sha256(token.encode()).hexdigest()) if token else None
+        if not session or session.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
+            raise HTTPException(status_code=401, detail="Sign in to LabForge")
+        user = db.get(User, session.user_id)
+        if not user or not user.is_active:
+            raise HTTPException(status_code=401, detail="This LabForge account is unavailable")
+        return user
+
+
 def get_auth_provider() -> AuthProvider:
     settings = get_settings()
+    if settings.auth_backend == "local":
+        return LocalAuthProvider()
     if settings.auth_backend == "supabase":
         return SupabaseAuthProvider()
     return MockAuthProvider()

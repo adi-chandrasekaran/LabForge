@@ -407,13 +407,13 @@ class WorkflowMemberRead(BaseModel):
 
 
 class ChatChannelCreate(BaseModel):
-    name: str
-    topic: str = ""
+    name: str = Field(min_length=1, max_length=80)
+    topic: str = Field(default="", max_length=500)
 
 
 class ChatChannelUpdate(BaseModel):
-    name: Optional[str] = None
-    topic: Optional[str] = None
+    name: Optional[str] = Field(default=None, min_length=1, max_length=80)
+    topic: Optional[str] = Field(default=None, max_length=500)
 
 
 class ChatChannelRead(BaseModel):
@@ -432,13 +432,13 @@ class ChatChannelRead(BaseModel):
 
 
 class ChatMessageCreate(BaseModel):
-    body: str
+    body: str = Field(min_length=1, max_length=10000)
     referenced_workflow_id: Optional[str] = None
     referenced_experiment_id: Optional[str] = None
 
 
 class ChatMessageUpdate(BaseModel):
-    body: str
+    body: str = Field(min_length=1, max_length=10000)
     referenced_workflow_id: Optional[str] = None
     referenced_experiment_id: Optional[str] = None
 
@@ -517,6 +517,8 @@ class LabMemberRead(BaseModel):
     display_name: str
     role: str
     lab_id: str
+    is_active: bool = True
+    can_sign_in: bool = False
     created_at: datetime
 
 

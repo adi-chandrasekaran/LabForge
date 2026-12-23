@@ -2,16 +2,19 @@ import { Link, useLocation, Outlet } from "react-router";
 import { useEffect, useState } from "react";
 import {
   Home, FolderOpen, GitBranch, Calculator, User,
-  Users, BrainCircuit, FlaskConical, ChevronRight, BookOpen, RefreshCcw, ClipboardCheck, Bot, Database, Library,
+  Users, FlaskConical, ChevronRight, BookOpen, RefreshCcw, ClipboardCheck, Bot, Database, Library, LogOut,
 } from "lucide-react";
 import {
   fetchCurrentUser,
+  fetchLocalAuthStatus,
+  logoutLocalAccount,
   fetchSyncStatus,
   pushSyncStatus,
   SYNC_REFRESH_EVENT,
   type SyncStatusRecord,
   type UserRecord,
 } from "./api";
+import LocalSignIn from "./pages/LocalSignIn";
 
 const NAV = [
   { path: "/", label: "HOME", icon: Home },
@@ -23,13 +26,9 @@ const NAV = [
   { path: "/nmr-data", label: "NMR DATA", icon: Database },
   { path: "/standardized-workflows", label: "STANDARDIZED", icon: BookOpen },
   { path: "/calculator", label: "CALCULATOR", icon: Calculator },
+  { path: "/teams", label: "TEAMS & CHATS", icon: Users },
   { path: "/docs", label: "DOCS", icon: BookOpen },
   { path: "/profile", label: "PROFILE", icon: User },
-];
-
-const PLACEHOLDER_NAV = [
-  { path: "/teams", label: "TEAMS & CHATS", icon: Users },
-  { path: "/ai-model", label: "AI MODEL", icon: BrainCircuit },
 ];
 
 export default function Root() {
@@ -37,6 +36,10 @@ export default function Root() {
   const [user, setUser] = useState<UserRecord | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatusRecord | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authMode, setAuthMode] = useState("mock");
+  const [setupRequired, setSetupRequired] = useState(false);
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -50,7 +53,13 @@ export default function Root() {
       } catch {
         if (!cancelled) {
           setUser(null);
+          try {
+            const status = await fetchLocalAuthStatus();
+            if (!cancelled) { setAuthMode(status.backend); setSetupRequired(status.setup_required); }
+          } catch { if (!cancelled) setAuthError("Could not reach the LabForge API. Start the backend and refresh."); }
         }
+      } finally {
+        if (!cancelled) setAuthLoading(false);
       }
     }
 
@@ -112,6 +121,10 @@ export default function Root() {
     }
   }
 
+  if (authLoading) return <div className="p-8 text-sm text-muted-foreground">Loading LabForge…</div>;
+  if (authError) return <div role="alert" className="p-8 text-red-300">{authError}</div>;
+  if (!user && authMode === "local") return <LocalSignIn setup={setupRequired} />;
+
   return (
     <div
       className="flex h-screen overflow-hidden bg-background text-foreground"
@@ -148,29 +161,6 @@ export default function Root() {
             </Link>
           ))}
 
-          <div className="pt-3 pb-1 px-3">
-            <div className="h-px bg-border" />
-          </div>
-
-          {PLACEHOLDER_NAV.map(({ path, label, icon: Icon }) => (
-            <Link
-              key={path}
-              to={path}
-              aria-label={label}
-              title={label}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-[10px] font-mono tracking-wider transition-all duration-100 ${
-                isActive(path)
-                  ? "bg-[#00c9a7]/10 text-[#00c9a7] border border-[#00c9a7]/25"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary border border-transparent"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="hidden flex-1 md:inline">{label}</span>
-              <span className="hidden md:inline text-[8px] font-mono bg-amber-400/15 text-amber-400 border border-amber-400/20 px-1 py-0.5 rounded-sm tracking-widest">
-                SOON
-              </span>
-            </Link>
-          ))}
         </nav>
 
         {/* Footer */}
@@ -184,6 +174,7 @@ export default function Root() {
               <div className="text-[9px] font-mono text-muted-foreground">{user?.role ?? "professor"}</div>
             </div>
           </div>
+          {syncStatus?.authBackend === "local" && <button type="button" onClick={() => void logoutLocalAccount().then(() => window.location.reload())} className="mt-3 flex items-center gap-2 text-[9px] text-muted-foreground hover:text-foreground"><LogOut className="h-3 w-3" />SIGN OUT</button>}
           <div className="mt-3 rounded-sm border border-border bg-secondary/30 px-2.5 py-2">
             <div className="flex items-center justify-between gap-2">
               <div>

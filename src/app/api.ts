@@ -149,6 +149,8 @@ interface ApiLabMember {
   display_name: string;
   role: string;
   lab_id: string;
+  is_active: boolean;
+  can_sign_in: boolean;
   created_at: string;
 }
 
@@ -448,6 +450,8 @@ export interface LabMemberRecord {
   displayName: string;
   role: string;
   labId: string;
+  isActive: boolean;
+  canSignIn: boolean;
   createdAt: string;
 }
 
@@ -723,6 +727,8 @@ function toLabMemberRecord(member: ApiLabMember): LabMemberRecord {
     displayName: member.display_name,
     role: member.role,
     labId: member.lab_id,
+    isActive: member.is_active,
+    canSignIn: member.can_sign_in,
     createdAt: member.created_at,
   };
 }
@@ -974,9 +980,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.body && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+  if (method !== "GET" && method !== "HEAD") headers.set("X-LabForge-Request", "1");
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { ...init, headers });
+    response = await fetch(`${API_BASE}${path}`, { ...init, headers, credentials: "include" });
   } catch (error) {
     if (init?.signal?.aborted) throw error;
     throw new ApiRequestError("Could not reach the LabForge API. Check that the local backend is running.", 0);
@@ -1105,8 +1112,8 @@ export async function streamAgentRun(
   signal: AbortSignal,
 ): Promise<AgentRunRecord> {
   const response = await fetch(`${API_BASE}/agent/conversations/${encodeURIComponent(id)}/stream`, {
-    method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-    body: JSON.stringify(payload), signal,
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream", "X-LabForge-Request": "1" },
+    body: JSON.stringify(payload), signal, credentials: "include",
   });
   if (!response.ok || !response.body) {
     throw new ApiRequestError("Could not start this assistant request.", response.status);
@@ -1203,6 +1210,29 @@ export async function fetchWorkflow(workflowId: string): Promise<WorkflowRecord>
 export async function fetchCurrentUser(): Promise<UserRecord> {
   const user = await request<ApiUser>("/me");
   return toUserRecord(user);
+}
+
+export interface LocalAuthStatus { backend: string; setup_required: boolean }
+export async function fetchLocalAuthStatus(): Promise<LocalAuthStatus> {
+  return request<LocalAuthStatus>("/auth/status");
+}
+export async function bootstrapLocalAccount(payload: { email: string; display_name: string; password: string }): Promise<UserRecord> {
+  return toUserRecord(await request<ApiUser>("/auth/bootstrap", { method: "POST", body: JSON.stringify(payload) }));
+}
+export async function loginLocalAccount(email: string, password: string): Promise<UserRecord> {
+  return toUserRecord(await request<ApiUser>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }));
+}
+export async function logoutLocalAccount(): Promise<void> {
+  await request<void>("/auth/logout", { method: "POST" });
+}
+export async function createLocalMember(payload: { email: string; display_name: string; password: string; role: string }): Promise<UserRecord> {
+  return toUserRecord(await request<ApiUser>("/auth/members", { method: "POST", body: JSON.stringify(payload) }));
+}
+export async function setLocalMemberStatus(id: string, isActive: boolean): Promise<void> {
+  await request(`/auth/members/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ is_active: isActive }) });
+}
+export async function changeLocalPassword(currentPassword: string, newPassword: string): Promise<void> {
+  await request("/auth/password", { method: "POST", body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }) });
 }
 
 export async function fetchProjects(): Promise<ProjectRecord[]> {
@@ -1375,6 +1405,13 @@ export async function createChatChannel(payload: {
   return toChatChannelRecord(channel);
 }
 
+export async function updateChatChannel(id: string, payload: { name: string; topic: string }): Promise<ChatChannelRecord> {
+  const channel = await request<ApiChatChannel>(`/channels/${encodeURIComponent(id)}`, {
+    method: "PATCH", body: JSON.stringify(payload),
+  });
+  return toChatChannelRecord(channel);
+}
+
 export async function fetchChatMessages(channelId: string): Promise<ChatMessageRecord[]> {
   const messages = await request<ApiChatMessage[]>(`/channels/${channelId}/messages`);
   return messages.map(toChatMessageRecord);
@@ -1395,6 +1432,13 @@ export async function createChatMessage(
       referenced_workflow_id: payload.referencedWorkflowId ?? null,
       referenced_experiment_id: payload.referencedExperimentId ?? null,
     }),
+  });
+  return toChatMessageRecord(message);
+}
+
+export async function updateChatMessage(channelId: string, current: ChatMessageRecord, body: string): Promise<ChatMessageRecord> {
+  const message = await request<ApiChatMessage>(`/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(current.id)}`, {
+    method: "PATCH", body: JSON.stringify({ body, referenced_workflow_id: current.referencedWorkflowId ?? null, referenced_experiment_id: current.referencedExperimentId ?? null }),
   });
   return toChatMessageRecord(message);
 }

@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request, HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -11,10 +12,11 @@ from .workflow_draft_routes import router as workflow_draft_router
 from .ai_routes import router as ai_router
 from .attachment_routes import router as attachment_router
 from .chat_routes import router as chat_router
+from .local_auth_routes import router as local_auth_router
 from .config import get_settings
 from . import database
 from .database import get_db, init_db
-from .deps import get_or_create_mock_user
+from .deps import get_or_create_mock_user, get_current_user
 from .docs_routes import router as docs_router
 from .experiment_routes import router as experiment_router
 from .project_routes import router as project_router
@@ -52,10 +54,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def protect_local_cookie_writes(request: Request, call_next):
+    if get_settings().auth_backend == "local" and request.url.path.startswith("/api/v1/"):
+        if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("X-LabForge-Request") != "1":
+            return JSONResponse({"detail": "Missing LabForge request header"}, status_code=403)
+        public = {"/api/v1/health", "/api/v1/auth/status", "/api/v1/auth/login",
+                  "/api/v1/auth/bootstrap", "/api/v1/auth/logout"}
+        if request.method != "OPTIONS" and request.url.path not in public and not request.url.path.startswith("/api/v1/docs"):
+            with database.SessionLocal() as db:
+                db.info["request"] = request
+                try:
+                    get_current_user(db)
+                except HTTPException as error:
+                    return JSONResponse({"detail": error.detail}, status_code=error.status_code)
+    return await call_next(request)
 app.include_router(workflow_router)
 app.include_router(experiment_router)
 app.include_router(attachment_router)
 app.include_router(chat_router)
+app.include_router(local_auth_router)
 app.include_router(project_router)
 app.include_router(user_router)
 app.include_router(docs_router)

@@ -61,7 +61,7 @@ done
 
 backend_args=(backend.app.main:app --host 127.0.0.1 --port "$backend_port")
 if [[ -f .env ]]; then backend_args+=(--env-file .env); fi
-"$python" -m uvicorn "${backend_args[@]}" >"$run_dir/backend.log" 2>&1 &
+NMR_LAB_AUTH_BACKEND="${NMR_LAB_AUTH_BACKEND:-local}" "$python" -m uvicorn "${backend_args[@]}" >"$run_dir/backend.log" 2>&1 &
 backend_pid=$!
 wait_for_service "$backend/api/v1/health" "$backend_pid" "$run_dir/backend.log"
 

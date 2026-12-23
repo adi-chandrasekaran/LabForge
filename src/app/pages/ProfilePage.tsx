@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FlaskConical, Mail, Building2, BookOpen, Award, Beaker } from "lucide-react";
-import { fetchProfileSummary, type ProfileSummaryRecord } from "../api";
+import { changeLocalPassword, fetchLocalAuthStatus, fetchProfileSummary, type ProfileSummaryRecord } from "../api";
 
 function formatRole(role: string) {
   return role
@@ -13,6 +13,10 @@ export default function ProfilePage() {
   const [summary, setSummary] = useState<ProfileSummaryRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [localAccounts, setLocalAccounts] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -21,9 +25,10 @@ export default function ProfilePage() {
       try {
         setLoading(true);
         setError(null);
-        const nextSummary = await fetchProfileSummary();
+        const [nextSummary, auth] = await Promise.all([fetchProfileSummary(), fetchLocalAuthStatus()]);
         if (!cancelled) {
           setSummary(nextSummary);
+          setLocalAccounts(auth.backend === "local");
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -49,6 +54,18 @@ export default function ProfilePage() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("") || "YC";
+
+  async function changePassword(event: React.FormEvent) {
+    event.preventDefault();
+    setPasswordMessage("");
+    try {
+      await changeLocalPassword(currentPassword, newPassword);
+      setPasswordMessage("Password changed. Sign in again with your new password.");
+      setCurrentPassword("");
+      setNewPassword("");
+      window.setTimeout(() => window.location.reload(), 1200);
+    } catch (reason) { setPasswordMessage(reason instanceof Error ? reason.message : "Password change failed"); }
+  }
 
   return (
     <div className="min-h-full bg-background px-7 py-7" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
@@ -99,6 +116,13 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+          {localAccounts && <form onSubmit={(event) => void changePassword(event)} className="space-y-3 rounded-sm border border-border bg-card p-4">
+            <h2 className="text-xs font-semibold">Change password</h2>
+            <label className="block text-[10px]">Current password<input required type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2" /></label>
+            <label className="block text-[10px]">New password<input required minLength={12} type="password" autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2" /></label>
+            {passwordMessage && <p role="status" className="text-[10px] text-[#00c9a7]">{passwordMessage}</p>}
+            <button className="rounded bg-[#00c9a7] px-3 py-2 text-[10px] font-semibold text-[#080c12]">Update password</button>
+          </form>}
         </div>
 
         <div className="space-y-5">
