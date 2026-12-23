@@ -17,7 +17,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from .agent_tools import TOOL_REGISTRY
-from .collaboration import ENABLED as COLLABORATION_ENABLED
 from .agent_presenter import format_project_progress, format_spectrum_inventory, format_tool_evidence
 from .config import Settings, get_settings
 from .models import AgentConversation, AgentRun, AgentToolCall, User
@@ -211,7 +210,6 @@ def read_only_function_definitions(*, include_gemini: bool = False) -> list[dict
             "strict": True,
         }
         for tool in TOOL_REGISTRY.values()
-        if COLLABORATION_ENABLED or tool.name not in {"list_lab_members", "list_chat_channels", "list_channel_messages", "create_note"}
         if (include_gemini or tool.name not in GEMINI_TOOLS)
         and (tool.model_callable or (not tool.confirmation_required and tool.side_effect == "none"))
     ]
@@ -242,7 +240,7 @@ def guided_tool_names(user_message: str) -> set[str]:
     selected: set[str] = set()
     for keywords, names in TOOL_GUIDANCE_GROUPS:
         if any(keyword in query for keyword in keywords):
-            selected.update(name for name in names if COLLABORATION_ENABLED or name not in {"list_chat_channels", "list_channel_messages"})
+            selected.update(names)
     if not selected:
         # Names such as ANC2 may refer to either a project or NMR entity.
         selected.update(("list_projects", "list_proteins", "list_samples", "list_spectra"))

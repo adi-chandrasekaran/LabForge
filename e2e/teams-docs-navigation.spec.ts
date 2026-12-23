@@ -1,7 +1,4 @@
-import { COLLABORATION_ENABLED } from "../src/app/collaboration";
 import { expect, test } from '@playwright/test'
-
-test.skip(!COLLABORATION_ENABLED, "Collaboration is dormant in individual notebooks");
 
 test('Teams is a live tab and Docs explains current features', async ({ page }) => {
   await page.goto('/')

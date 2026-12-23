@@ -1,6 +1,6 @@
 # Running Experiments
 
-An experiment is a dated run of one or more workflows. It is separate from the workflow template so real observations do not overwrite the reusable procedure.
+An experiment is a dated run of one or more workflows. It is separate from the workflow template so real observations do not overwrite the shared procedure.
 
 ## Current Flow
 
@@ -20,4 +20,4 @@ An experiment is a dated run of one or more workflows. It is separate from the w
 
 ## What Does Not Change
 
-Editing an experiment step does not modify the ANC2 workflow library template. This keeps the local protocol reusable.
+Editing an experiment step does not modify the ANC2 workflow library template. This is intentional so the shared protocol stays reusable.

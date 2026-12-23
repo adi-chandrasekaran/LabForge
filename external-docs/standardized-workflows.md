@@ -1,10 +1,12 @@
 # Standardized Workflows
 
-Standardized workflows are reusable procedures in your local notebook.
+Standardized workflows are published, reusable lab procedures.
 
 ## What They Are
 
-- Reusable workflow templates for stable procedures on this computer
+- Shared workflow templates for stable procedures
+- Readable by the wider lab
+- Editable only by workflow owners and editors
 
 Examples currently seeded in the app:
 
@@ -14,12 +16,20 @@ Examples currently seeded in the app:
 ## What You Can Do
 
 - Open the `Standardized Workflows` page
-- Create a new standardized workflow with title, description, and tags
+- Create a new standardized workflow with title, description, tags, and optional members
 - Inspect the procedure step-by-step
-- Add, edit, and delete workflow steps
-- Add and delete diverging branches
+- Review owners, editors, and other workflow members
+- If you are an owner or editor, add, edit, and delete workflow steps
+- If you are an owner or editor, add and delete diverging branches
 - Delete a standardized workflow after confirming the destructive action
 - Reuse the workflow from experimental workflow add-step or branch flows
+
+## Permissions
+
+- `owner`: full control
+- `editor`: can update steps, branches, details, and publish
+- `commenter`: read-only for now
+- `viewer`: read-only
 
 ## Reuse Behavior
 

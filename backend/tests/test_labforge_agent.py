@@ -7,9 +7,6 @@ from PIL import Image
 from pypdf import PdfWriter
 from sqlalchemy import select
 
-from backend.app.collaboration import ENABLED as COLLABORATION_ENABLED
-import pytest
-
 from backend.app import database
 from backend.app.agent_research import AgentRunCreate, ProviderResponse, ProviderToolCall, execute_run
 from backend.app.models import AgentChangeSet, Project, User, Workflow, WorkflowStep
@@ -52,7 +49,6 @@ def action(name, *, target=None, alias=None, **fields):
     return {"action": name, "target": target, "alias": alias, "fields": fields}
 
 
-@pytest.mark.skipif(not COLLABORATION_ENABLED, reason="Member actions are dormant")
 def test_model_proposes_project_workflow_steps_and_branch_as_one_atomic_change(client):
     entry = draft(client, [
         action("project.create", alias="project", title="NMR tracking", code="NMR-TRACKING"),
@@ -133,7 +129,6 @@ def test_failed_application_rolls_back_all_operations(client, monkeypatch):
         assert db.scalar(select(Project).where(Project.code == "ROLLBACK")) is None
 
 
-@pytest.mark.skipif(not COLLABORATION_ENABLED, reason="Member actions are dormant")
 def test_professor_can_deactivate_same_lab_member_but_cannot_deactivate_self(client):
     allowed = draft(client, [
         action("lab_member.create", alias="new", display_name="New Lab Member", email="member@example.com", role="student"),
@@ -284,7 +279,6 @@ def test_grounded_search_only_receives_this_turn_and_records_provider_citations(
     assert audit["spans"][0]["source_indices"] == [0]
 
 
-@pytest.mark.skipif(not COLLABORATION_ENABLED, reason="Member actions are dormant")
 def test_change_set_expiry_and_professor_permission_are_enforced(client, monkeypatch):
     from datetime import datetime
     from backend.app.config import get_settings

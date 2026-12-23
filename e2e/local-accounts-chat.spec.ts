@@ -1,7 +1,4 @@
-import { COLLABORATION_ENABLED } from "../src/app/collaboration";
 import { expect, test } from '@playwright/test'
-
-test.skip(!COLLABORATION_ENABLED, "Collaboration is dormant in individual notebooks");
 
 test('two signed-in accounts exchange messages on one server', async ({ page, browser }) => {
   test.skip(process.env.NMR_LAB_AUTH_BACKEND !== 'local', 'Run separately with NMR_LAB_AUTH_BACKEND=local')

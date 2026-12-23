@@ -4,7 +4,6 @@ import HomePage from "./pages/HomePage";
 import ProfilePage from "./pages/ProfilePage";
 import CalculatorPage from "./pages/CalculatorPage";
 import TeamsPage from "./pages/TeamsPage";
-import { COLLABORATION_ENABLED } from "./collaboration";
 import WorkflowDraftsPage from "./pages/WorkflowDraftsPage";
 
 export const router = createBrowserRouter([
@@ -20,7 +19,7 @@ export const router = createBrowserRouter([
       { path: "docs", lazy: async () => ({ Component: (await import("./pages/DocsPage")).default }) },
       { path: "profile", Component: ProfilePage },
       { path: "calculator", Component: CalculatorPage },
-      ...(COLLABORATION_ENABLED ? [{ path: "teams", Component: TeamsPage }] : []),
+      { path: "teams", Component: TeamsPage },
       { path: "workflow-drafts", Component: WorkflowDraftsPage },
       { path: "assistant", lazy: async () => ({ Component: (await import("./pages/ResearchAssistantPage")).default }) },
       { path: "change-review", lazy: async () => ({ Component: (await import("./pages/ChangeReviewPage")).default }) },
