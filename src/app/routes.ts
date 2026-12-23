@@ -1,5 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router";
-import { createElement } from "react";
+import { createBrowserRouter } from "react-router";
 import Root from "./Root";
 import HomePage from "./pages/HomePage";
 import ProfilePage from "./pages/ProfilePage";
@@ -22,7 +21,6 @@ export const router = createBrowserRouter([
       { path: "profile", Component: ProfilePage },
       { path: "calculator", Component: CalculatorPage },
       ...(COLLABORATION_ENABLED ? [{ path: "teams", Component: TeamsPage }] : []),
-      ...(!COLLABORATION_ENABLED ? [{ path: "teams/*", element: createElement(Navigate, { to: "/", replace: true }) }] : []),
       { path: "workflow-drafts", Component: WorkflowDraftsPage },
       { path: "assistant", lazy: async () => ({ Component: (await import("./pages/ResearchAssistantPage")).default }) },
       { path: "change-review", lazy: async () => ({ Component: (await import("./pages/ChangeReviewPage")).default }) },

@@ -8,10 +8,6 @@ test("individual notebook hides collaboration and keeps local workflow editing",
   await expect((await request.get(`${api}/channels`)).status()).toBe(404);
   await expect((await request.get(`${api}/docs/teams-and-chat`)).status()).toBe(404);
 
-  await page.goto("/teams");
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText("Unexpected Application Error!")).toHaveCount(0);
-
   await page.goto("/projects");
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
   await expect(page.getByText("PROJECT ACCESS")).toHaveCount(0);
