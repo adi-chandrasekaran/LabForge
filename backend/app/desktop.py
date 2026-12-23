@@ -18,6 +18,8 @@ def user_data_dir() -> Path:
 
 
 def main() -> None:
+    if os.name != "nt":
+        os.umask(0o077)
     data_dir = Path(os.environ.get("NMR_LAB_DATA_DIR", str(user_data_dir()))).expanduser().resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
     os.environ["NMR_LAB_DATA_DIR"] = str(data_dir)
@@ -25,6 +27,13 @@ def main() -> None:
     os.environ["NMR_LAB_UPLOADS_DIR"] = str(data_dir / "uploads")
     os.environ["NMR_LAB_AUTH_BACKEND"] = "local"
     os.environ.pop("NMR_LAB_SEED_SHOWCASE", None)
+    if "--reset-password" in sys.argv[1:]:
+        from backend.app.password_reset import interactive_reset
+        try:
+            interactive_reset(data_dir / "nmr_lab.sqlite3")
+        except (ValueError, OSError) as error:
+            raise SystemExit(f"Password reset failed: {error}") from error
+        return
     settings_file = data_dir / ".env"
     if settings_file.is_file():
         for line in settings_file.read_text(encoding="utf-8").splitlines():

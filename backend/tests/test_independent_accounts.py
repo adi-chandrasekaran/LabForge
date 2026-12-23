@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from backend.app import database
 from backend.app.config import get_settings
 from backend.app.main import app
+from backend.app.password_reset import reset_password
 
 WRITE = {"X-LabForge-Request": "1"}
 
@@ -21,6 +22,14 @@ def test_new_accounts_have_separate_persistent_notebooks(tmp_path: Path, monkeyp
             assert first.get("/api/v1/projects").json() == []
             made = first.post("/api/v1/projects", headers=WRITE, json={"title": "Private", "code": "PRIVATE"})
             assert made.status_code == 201, made.text
+            backup = reset_password(tmp_path / "nmr_lab.sqlite3", "one@example.test", "replacement-password-123")
+            assert backup.is_file()
+            assert first.get("/api/v1/projects").status_code == 401
+            assert first.post("/api/v1/auth/login", headers=WRITE,
+                              json={"email": "one@example.test", "password": "strong-first-password"}).status_code == 401
+            assert first.post("/api/v1/auth/login", headers=WRITE,
+                              json={"email": "one@example.test", "password": "replacement-password-123"}).status_code == 200
+            assert len(first.get("/api/v1/projects").json()) == 1
             with TestClient(app) as second:
                 created = second.post("/api/v1/auth/register", headers=WRITE, json={"email": "two@example.test", "display_name": "Two", "password": "strong-second-password"})
                 assert created.status_code == 201, created.text

@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from hashlib import scrypt, sha256
-from hmac import compare_digest
+from hashlib import sha256
 import secrets
 from uuid import uuid4
 
@@ -15,6 +14,7 @@ from .config import get_settings
 from .database import get_db
 from .deps import get_current_user
 from .models import LocalCredential, LocalSession, Project, User, UserRole
+from .passwords import hash_password as _hash_password, valid_password as _valid_password
 from .schemas import UserRead
 
 router = APIRouter(prefix="/api/v1/auth", tags=["local-auth"])
@@ -25,20 +25,6 @@ SESSION_DAYS = 14
 def _require_local() -> None:
     if get_settings().auth_backend != "local":
         raise HTTPException(404, "Local accounts are not enabled")
-
-
-def _hash_password(password: str, salt: bytes | None = None) -> str:
-    salt = salt or secrets.token_bytes(16)
-    digest = scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
-    return f"scrypt${salt.hex()}${digest.hex()}"
-
-
-def _valid_password(password: str, stored: str) -> bool:
-    try:
-        _, salt, _ = stored.split("$")
-        return compare_digest(_hash_password(password, bytes.fromhex(salt)), stored)
-    except (ValueError, TypeError):
-        return False
 
 
 def _session(db: Session, response: Response, user: User, request: Request) -> None:
