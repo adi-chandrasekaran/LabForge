@@ -8,25 +8,25 @@ Confirm Python dependencies are installed:
 .venv/bin/python -m pip install -r requirements-dev.txt
 ```
 
-Then run:
+Then run from the repository folder:
 
 ```bash
-npm run backend:dev
+make stop
+make start
 ```
 
 ## Frontend Does Not Start
 
-Run:
+Run the combined launcher:
 
 ```bash
-npm install
-npm run dev
+make start
 ```
 
 If the frontend loads but shows API errors:
 
-- Make sure the backend is running separately.
-- Open `http://127.0.0.1:8017/docs` first.
+- Make sure `make start` reports that LabForge is ready.
+- Open `http://127.0.0.1:8000/api/v1/health` first.
 - If Swagger loads, refresh the frontend.
 
 ## Database Issues
@@ -41,7 +41,8 @@ The local SQLite database lives at `data/nmr_lab.sqlite3`. Deleting that file re
 
 ## Teams Page Does Not Load
 
-- Confirm the backend is running and `http://127.0.0.1:8017/docs` opens.
-- In Swagger, verify `GET /api/v1/channels` returns `200`.
+- Confirm the backend is running and `http://127.0.0.1:8000/api/v1/health` responds.
+- If you see a sign-in screen, use your own account. The lab owner can add accounts under **Teams & Chats**.
+- If you cannot see another member's message, confirm you are both connected to the same LabForge server. Separate installations do not sync.
 - Refresh the frontend after the backend is confirmed healthy.
 - If message posting fails, check that the selected image is one of the allowed types: PNG, JPEG, WEBP, GIF, or SVG.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookOpen, FileText } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import {
   fetchExternalDoc,
   fetchExternalDocs,
@@ -14,6 +15,8 @@ export default function DocsPage() {
   const [loadingList, setLoadingList] = useState(true);
   const [loadingDoc, setLoadingDoc] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const filteredDocs = docs.filter(doc => doc.title.toLowerCase().includes(query.trim().toLowerCase()));
 
   useEffect(() => {
     let cancelled = false;
@@ -82,7 +85,7 @@ export default function DocsPage() {
         <div className="text-[9px] font-mono tracking-[0.25em] text-muted-foreground mb-1">IN-APP HELP</div>
         <h1 className="text-xl font-mono font-semibold text-foreground">Documentation</h1>
         <p className="text-[10px] font-mono text-muted-foreground mt-1">
-          External docs are served through the API so the same content can back local help and future hosted help.
+          Practical guides for using LabForge. Choose a topic or search the guide list.
         </p>
       </div>
 
@@ -98,13 +101,14 @@ export default function DocsPage() {
           <div className="px-4 py-3 border-b border-border text-[9px] font-mono tracking-widest text-muted-foreground">
             AVAILABLE GUIDES
           </div>
+          <label className="block px-3 pt-3"><span className="sr-only">Search guides</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search guides…" className="w-full rounded border border-border bg-background px-3 py-2 text-[10px] text-foreground" /></label>
           {loadingList ? (
             <div className="px-4 py-5 text-[10px] font-mono text-muted-foreground">Loading docs...</div>
-          ) : docs.length === 0 ? (
-            <div className="px-4 py-5 text-[10px] font-mono text-muted-foreground">No docs found.</div>
+          ) : filteredDocs.length === 0 ? (
+            <div className="px-4 py-5 text-[10px] font-mono text-muted-foreground">{docs.length ? "No guides match that search." : "No docs found."}</div>
           ) : (
             <div className="p-2 space-y-1">
-              {docs.map((doc) => (
+              {filteredDocs.map((doc) => (
                 <button
                   key={doc.slug}
                   type="button"
@@ -136,9 +140,7 @@ export default function DocsPage() {
             {loadingDoc ? (
               <div className="text-[10px] font-mono text-muted-foreground">Loading document...</div>
             ) : selectedDoc ? (
-              <pre className="whitespace-pre-wrap text-[10px] leading-6 font-mono text-muted-foreground">
-                {selectedDoc.content}
-              </pre>
+              <div className="max-w-3xl space-y-3 text-[11px] leading-6 text-muted-foreground [&_h1]:mb-3 [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-foreground [&_h2]:mt-6 [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-foreground [&_h3]:mt-4 [&_h3]:font-semibold [&_h3]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_p]:my-2 [&_a]:text-[#00c9a7] [&_code]:rounded [&_code]:bg-secondary [&_code]:px-1 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-secondary [&_pre]:p-3"><ReactMarkdown>{selectedDoc.content}</ReactMarkdown></div>
             ) : (
               <div className="text-[10px] font-mono text-muted-foreground">Choose a document from the left.</div>
             )}

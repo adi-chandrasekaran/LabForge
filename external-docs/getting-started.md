@@ -1,40 +1,22 @@
 # Getting Started
 
-NMR Lab Notebook runs locally with a React frontend and a FastAPI backend.
+LabForge is a local notebook for projects, workflows, experiments, NMR records, team discussion, and an AI research assistant.
 
-## Start The Backend
+## Start the app
 
-```bash
-npm run backend:dev
-```
+From the repository folder, run `make start` in Terminal. Open `http://127.0.0.1:5173`. Leave the Terminal window open while using the app. Run `make stop` from another Terminal window when finished.
 
-Open API docs at `http://127.0.0.1:8017/docs`.
+On the first run with local accounts, create the lab owner account. Existing ANC2 records stay in the same local database. The owner can add more accounts in **Teams & Chats**. Each account signs in on this same server. Separate laptop installations do not automatically share records or messages.
 
-## Start The Frontend
+## Find your work
 
-```bash
-npm run dev
-```
+- **Projects** and **Workflow** show project structure and batch steps.
+- **Assistant** answers questions about saved records and can prepare changes for review.
+- **Change Review** shows proposed changes before they are applied.
+- **NMR Data** shows proteins, samples, spectra, peaks, and shift comparisons once records are added.
+- **Teams & Chats** holds discussions tied to workflows and experiments.
+- **Docs** contains these guides.
 
-Open the URL printed by Vite. The app currently uses mock local identity for Chen, Y.
+## Saving and backups
 
-## Local Save And Sync Status
-
-The sidebar footer shows the current local save state.
-
-- `LOCAL IDLE` means there are no pending local changes beyond what is already saved in SQLite.
-- `SAVED LOCALLY` means one or more changes were written locally and are waiting for future hosted sync support.
-- The `SYNC` button is present now as a placeholder. It confirms that hosted sync is planned, but it does not push to a server yet.
-
-## What Works Now
-
-- Health route.
-- Mock current user route.
-- SQLite database initialization.
-- Workflow library persistence and ANC2 seed data.
-- Experiment instantiation and progress tracking.
-- Step photo upload, preview, and delete.
-- Home, Profile, Projects, Workflow, and Docs pages backed by the API.
-- Local save/sync status in the sidebar.
-- Teams channels with persisted local messages and image attachments.
-- Engineering and user documentation.
+Changes are saved in the local SQLite database. The sidebar's **Saved locally** status does not mean a hosted copy exists. Back up both `data/nmr_lab.sqlite3` and `data/uploads`. The Sync button does not yet transfer records to a hosted service.

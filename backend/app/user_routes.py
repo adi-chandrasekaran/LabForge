@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from .database import get_db
 from .deps import get_current_user
-from .models import User
+from .models import LocalCredential, User
 from .schemas import LabMemberRead
 
 
@@ -27,6 +27,8 @@ def list_lab_members(db: Session = Depends(get_db)) -> list[LabMemberRead]:
             display_name=member.display_name,
             role=member.role,
             lab_id=member.lab_id,
+            is_active=member.is_active,
+            can_sign_in=db.get(LocalCredential, member.id) is not None,
             created_at=member.created_at,
         )
         for member in members

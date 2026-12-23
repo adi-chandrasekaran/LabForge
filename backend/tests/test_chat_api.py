@@ -101,6 +101,10 @@ def test_message_attachment_upload_and_listing(client) -> None:
     attachments = attachments_response.json()
     assert len(attachments) == 1
     assert attachments[0]["id"] == attachment["id"]
+    assert client.delete(f"/api/v1/channels/{channel_id}/messages/{message_id}").status_code == 204
+    with database.SessionLocal() as db:
+        from backend.app.models import Attachment
+        assert db.get(Attachment, attachment["id"]) is None
 
 
 def test_chat_lab_scoping_and_permissions(client) -> None:

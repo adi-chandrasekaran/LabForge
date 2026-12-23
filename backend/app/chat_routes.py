@@ -84,6 +84,11 @@ def _get_channel_for_user(db: Session, current_user: User, channel_id: str) -> C
     return lookup_service.get_channel_for_user(db, current_user, channel_id)
 
 
+def _require_channel_manager(current_user: User, channel: ChatChannel) -> None:
+    if current_user.role != "professor" and channel.created_by_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Only the channel creator or lab owner can change this channel")
+
+
 def _get_message_for_user(db: Session, current_user: User, channel_id: str, message_id: str) -> ChatMessage:
     message = db.get(ChatMessage, message_id)
     if message is None or message.channel_id != channel_id or message.lab_id != current_user.lab_id:
@@ -121,6 +126,17 @@ def _store_message_attachment(db: Session, message_id: str, upload: UploadFile) 
     db.commit()
     db.refresh(attachment)
     return serialize_attachment(attachment)
+
+
+def _delete_message_attachments(db: Session, message_ids: list[str]) -> None:
+    if not message_ids:
+        return
+    attachments = db.scalars(select(Attachment).where(
+        Attachment.owner_type == "chat_message", Attachment.owner_id.in_(message_ids)
+    )).all()
+    for attachment in attachments:
+        get_storage_backend().delete_attachment(attachment)
+        db.delete(attachment)
 
 
 @router.get("", response_model=list[ChatChannelRead])
@@ -166,6 +182,7 @@ def read_channel(channel_id: str, db: Session = Depends(get_db)) -> ChatChannelR
 def update_channel(channel_id: str, payload: ChatChannelUpdate, db: Session = Depends(get_db)) -> ChatChannelRead:
     current_user = get_current_user(db)
     channel = _get_channel_for_user(db, current_user, channel_id)
+    _require_channel_manager(current_user, channel)
     if payload.name is not None and payload.name.lower() != channel.name.lower():
         existing = db.scalar(
             select(ChatChannel).where(
@@ -189,6 +206,8 @@ def update_channel(channel_id: str, payload: ChatChannelUpdate, db: Session = De
 def delete_channel(channel_id: str, db: Session = Depends(get_db)) -> Response:
     current_user = get_current_user(db)
     channel = _get_channel_for_user(db, current_user, channel_id)
+    _require_channel_manager(current_user, channel)
+    _delete_message_attachments(db, [message.id for message in channel.messages])
     db.delete(channel)
     record_local_change(db, "chat.channel.delete")
     db.commit()
@@ -240,6 +259,7 @@ def delete_message(channel_id: str, message_id: str, db: Session = Depends(get_d
     message = _get_message_for_user(db, current_user, channel_id, message_id)
     if message.author_id != current_user.id and current_user.role != "professor":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Current user cannot delete this message")
+    _delete_message_attachments(db, [message.id])
     db.delete(message)
     record_local_change(db, "chat.message.delete")
     db.commit()
@@ -268,5 +288,7 @@ def upload_message_attachment(
 ) -> AttachmentRead:
     current_user = get_current_user(db)
     _get_channel_for_user(db, current_user, channel_id)
-    _get_message_for_user(db, current_user, channel_id, message_id)
+    message = _get_message_for_user(db, current_user, channel_id, message_id)
+    if message.author_id != current_user.id and current_user.role != "professor":
+        raise HTTPException(status_code=403, detail="Only the message author or lab owner can attach a file")
     return _store_message_attachment(db, message_id, file)
