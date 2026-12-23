@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FolderOpen, Plus, Search, Trash2, UserCog, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import ConfirmDialog from "../components/ConfirmDialog";
+import { COLLABORATION_ENABLED } from "../collaboration";
 import {
   createProject,
   deleteProject,
@@ -143,10 +144,10 @@ export default function ProjectsPage() {
         description: detailForm.description,
         status: detailForm.status,
         tags: detailForm.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-        members: detailForm.members.map((member) => ({
+        members: COLLABORATION_ENABLED ? detailForm.members.map((member) => ({
           userId: member.userId,
           projectRole: member.projectRole,
-        })),
+        })) : undefined,
       });
       setProjects((current) => current.map((project) => (project.id === updated.id ? updated : project)));
       setDetailForm({
@@ -479,7 +480,7 @@ export default function ProjectsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-sm border border-border bg-card p-4">
+                {COLLABORATION_ENABLED && <div className="rounded-sm border border-border bg-card p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <UserCog className="h-3.5 w-3.5 text-brand-ink" />
                     <div className="text-[14px] font-mono text-foreground">PROJECT ACCESS</div>
@@ -581,7 +582,7 @@ export default function ProjectsPage() {
                       </select>
                     </div>
                   )}
-                </div>
+                </div>}
 
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <button

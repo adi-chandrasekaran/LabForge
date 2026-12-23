@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import models as m, schemas as s
+from ..collaboration import ENABLED as COLLABORATION_ENABLED
 from .. import nmr_domain_routes as domain_reads, nmr_spectral_routes as spectral_reads
 from ..sync import record_local_change
 from . import experiments, lab_access, lab_members, nmr_domain, nmr_spectral, projects, workflows
@@ -266,7 +267,12 @@ def describe_actions(names: list[str]) -> list[dict]:
     return [
         {"action": name, "group": item.group, "target": item.target_arg, "destructive": item.destructive,
          **({"fields_schema": item.schema.model_json_schema()} if names and item.schema else {})}
-        for name, item in ACTIONS.items() if not names or name in names
+        for name, item in ACTIONS.items()
+        if (not names or name in names)
+        and (COLLABORATION_ENABLED or (
+            not name.startswith("lab_member.")
+            and name not in {"project.transfer_owner", "workflow.transfer_owner"}
+        ))
     ]
 
 
@@ -366,6 +372,12 @@ def _workflow_children(record, kind):
 
 
 def apply_operation(db: Session, actor: m.User, operation: Operation, aliases: dict[str, dict]) -> dict:
+    if not COLLABORATION_ENABLED and (
+        operation.action.startswith("lab_member.")
+        or operation.action in {"project.transfer_owner", "workflow.transfer_owner"}
+        or "members" in operation.fields
+    ):
+        raise HTTPException(404, "Collaboration is unavailable")
     action = ACTIONS.get(operation.action)
     if action is None:
         raise HTTPException(422, f"Unsupported action {operation.action}")

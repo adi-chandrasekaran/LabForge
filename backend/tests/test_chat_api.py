@@ -1,3 +1,8 @@
+import pytest
+from backend.app.collaboration import ENABLED as COLLABORATION_ENABLED
+
+pytestmark = pytest.mark.skipif(not COLLABORATION_ENABLED, reason="Collaboration is dormant in individual notebooks")
+
 from io import BytesIO
 
 from backend.app import database
