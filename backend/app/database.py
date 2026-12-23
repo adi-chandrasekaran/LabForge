@@ -1,4 +1,7 @@
 from collections.abc import Generator
+from hashlib import sha256
+import os
+from pathlib import Path
 from typing import Optional
 from fastapi import Request
 from sqlalchemy import create_engine, inspect, select, text
@@ -22,6 +25,7 @@ settings.uploads_dir.mkdir(parents=True, exist_ok=True)
 
 engine = None
 SessionLocal = None
+_account_sessions = {}
 
 
 def configure_database(database_url: Optional[str] = None) -> None:
@@ -81,7 +85,7 @@ def init_db() -> None:
     with SessionLocal() as db:
         if db.get(models.SyncState, SYNC_STATE_ID) is None:
             # An existing notebook may predate sync. Its records also establish it as initialized.
-            if not (db.scalar(select(models.User.id).limit(1)) or db.scalar(select(models.Project.id).limit(1))):
+            if os.getenv("NMR_LAB_SEED_SHOWCASE") == "1" and not (db.scalar(select(models.User.id).limit(1)) or db.scalar(select(models.Project.id).limit(1))):
                 seed_reference_data(db)
         ensure_sync_state(db)
         db.commit()
@@ -90,9 +94,48 @@ def init_db() -> None:
 def get_db(request: Request) -> Generator[Session, None, None]:
     if SessionLocal is None:
         configure_database()
-    db = SessionLocal()
+    session_factory = SessionLocal
+    account_user_id = None
+    if get_settings().auth_backend == "local" and not request.url.path.startswith("/api/v1/auth/"):
+        from .models import LocalSession, User
+        token = request.cookies.get("labforge_session")
+        if token:
+            with SessionLocal() as account_index:
+                active = account_index.get(LocalSession, sha256(token.encode()).hexdigest())
+                if active and active.user_id != get_settings().mock_user_id:
+                    user = account_index.get(User, active.user_id)
+                    if user and user.is_active:
+                        account_user_id = user.id
+                        session_factory = account_session_factory(user)
+    db = session_factory()
     db.info["request"] = request
+    if account_user_id:
+        db.info["account_user_id"] = account_user_id
     try:
         yield db
     finally:
         db.close()
+
+
+def account_session_factory(user):
+    """Keep independent account notebooks in separate SQLite files."""
+    from .models import User, SyncState
+    from .sync import SYNC_STATE_ID
+
+    account_dir = get_settings().data_dir / "accounts" / user.id
+    account_dir.mkdir(parents=True, exist_ok=True)
+    path = account_dir / "notebook.sqlite3"
+    key = str(path)
+    if key not in _account_sessions:
+        account_engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
+        Base.metadata.create_all(bind=account_engine)
+        factory = sessionmaker(bind=account_engine, autoflush=False, autocommit=False)
+        with factory() as account_db:
+            if account_db.get(User, user.id) is None:
+                account_db.add(User(id=user.id, email=user.email, display_name=user.display_name,
+                                    role=user.role, lab_id=user.lab_id, is_active=user.is_active))
+            if account_db.get(SyncState, SYNC_STATE_ID) is None:
+                account_db.add(SyncState(id=SYNC_STATE_ID))
+            account_db.commit()
+        _account_sessions[key] = factory
+    return _account_sessions[key]

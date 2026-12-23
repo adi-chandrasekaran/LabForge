@@ -1219,6 +1219,9 @@ export async function fetchLocalAuthStatus(): Promise<LocalAuthStatus> {
 export async function bootstrapLocalAccount(payload: { email: string; display_name: string; password: string }): Promise<UserRecord> {
   return toUserRecord(await request<ApiUser>("/auth/bootstrap", { method: "POST", body: JSON.stringify(payload) }));
 }
+export async function registerLocalAccount(payload: { email: string; display_name: string; password: string }): Promise<UserRecord> {
+  return toUserRecord(await request<ApiUser>("/auth/register", { method: "POST", body: JSON.stringify(payload) }));
+}
 export async function loginLocalAccount(email: string, password: string): Promise<UserRecord> {
   return toUserRecord(await request<ApiUser>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }));
 }

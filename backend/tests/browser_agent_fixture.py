@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from google import genai
 
 os.environ["NMR_LAB_AGENT_PROVIDER"] = "gemini"
+os.environ["NMR_LAB_SEED_SHOWCASE"] = "1"
 os.environ["NMR_LAB_GEMINI_API_KEY"] = "browser-fixture"
 
 temporary_data = TemporaryDirectory(prefix="labforge-browser-") if not os.getenv("NMR_LAB_DATA_DIR") else None

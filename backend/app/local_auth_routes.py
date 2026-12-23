@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .database import get_db
 from .deps import get_current_user
-from .models import LocalCredential, LocalSession, User, UserRole
+from .models import LocalCredential, LocalSession, Project, User, UserRole
 from .schemas import UserRead
 
 router = APIRouter(prefix="/api/v1/auth", tags=["local-auth"])
@@ -116,7 +116,11 @@ def bootstrap(payload: BootstrapBody, response: Response, request: Request,
         raise HTTPException(403, "Initial account setup must run on the server itself")
     if db.scalar(select(LocalCredential.user_id).limit(1)):
         raise HTTPException(409, "LabForge has already been set up")
-    user = db.get(User, get_settings().mock_user_id)
+    legacy = db.get(User, get_settings().mock_user_id)
+    if legacy and db.scalar(select(func.count()).select_from(Project)):
+        if payload.email.strip().lower() != "adi.chandrasekaran@gmail.com":
+            raise HTTPException(403, "Existing notebook data belongs to its original account")
+    user = legacy
     if user is None:
         user = User(id=get_settings().mock_user_id, email=payload.email.strip().lower(),
                     display_name=payload.display_name.strip(), role="professor", lab_id="local-lab")
@@ -129,6 +133,25 @@ def bootstrap(payload: BootstrapBody, response: Response, request: Request,
         user.display_name = payload.display_name.strip()
         user.role = "professor"
     db.add(LocalCredential(user_id=user.id, password_hash=_hash_password(payload.password)))
+    db.flush()
+    _session(db, response, user, request)
+    return user
+
+
+@router.post("/register", response_model=UserRead, status_code=201)
+def register(payload: BootstrapBody, response: Response, request: Request,
+             db: Session = Depends(get_db)) -> User:
+    _require_local()
+    if not db.scalar(select(LocalCredential.user_id).limit(1)):
+        raise HTTPException(409, "Create the first local account before adding another")
+    email = payload.email.strip().lower()
+    if db.scalar(select(User.id).where(func.lower(User.email) == email)):
+        raise HTTPException(409, "An account with this email already exists")
+    user_id = f"user-{uuid4().hex}"
+    user = User(id=user_id, email=email, display_name=payload.display_name.strip(),
+                role="professor", lab_id=f"notebook-{user_id}")
+    db.add(user)
+    db.add(LocalCredential(user_id=user_id, password_hash=_hash_password(payload.password)))
     db.flush()
     _session(db, response, user, request)
     return user
