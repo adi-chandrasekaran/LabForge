@@ -58,7 +58,7 @@ export default function Root() {
           try {
             const status = await fetchLocalAuthStatus();
             if (!cancelled) { setAuthMode(status.backend); setSetupRequired(status.setup_required); }
-          } catch { if (!cancelled) setAuthError("Could not reach the LabForge API. Start the backend and refresh."); }
+          } catch { if (!cancelled) setAuthError("LabForge is not responding at this address. Reopen the launcher and use its new browser tab, or run make start from the source checkout."); }
         }
       } finally {
         if (!cancelled) setAuthLoading(false);
