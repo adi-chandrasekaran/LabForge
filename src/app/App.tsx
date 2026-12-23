@@ -1,6 +1,7 @@
 import { RouterProvider } from "react-router";
 import { router } from "./routes";
+import { ThemeProvider } from "next-themes";
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}><RouterProvider router={router} /></ThemeProvider>;
 }

@@ -38,12 +38,12 @@ export default function ConfirmDialog({
       >
         <AlertDialogHeader>
           <AlertDialogTitle className="text-sm font-mono text-foreground">{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-[10px] font-mono leading-relaxed text-muted-foreground">
+          <AlertDialogDescription className="text-[14px] font-mono leading-relaxed text-muted-foreground">
             {description}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="border-border bg-transparent text-[10px] font-mono text-muted-foreground hover:bg-secondary hover:text-foreground">
+          <AlertDialogCancel className="border-border bg-transparent text-[14px] font-mono text-muted-foreground hover:bg-secondary hover:text-foreground">
             {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction
@@ -52,7 +52,7 @@ export default function ConfirmDialog({
               event.preventDefault();
               onConfirm();
             }}
-            className={`text-[10px] font-mono ${
+            className={`text-[14px] font-mono ${
               destructive
                 ? "border border-red-400/30 bg-red-500/90 text-white hover:bg-red-500"
                 : "border border-[#00c9a7] bg-[#00c9a7] text-[#080c12] hover:bg-[#00b899]"

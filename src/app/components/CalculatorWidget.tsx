@@ -33,7 +33,7 @@ function UnitSelect({ value, options, onChange }: { value: string; options: stri
     <select
       value={value}
       onChange={e => onChange(e.target.value)}
-      className="bg-secondary border border-border text-[10px] font-mono text-foreground rounded-sm px-1.5 py-1 focus:outline-none focus:border-[#00c9a7]/50 cursor-pointer"
+      className="bg-secondary border border-border text-[14px] font-mono text-foreground rounded-sm px-1.5 py-1 focus:outline-none focus:border-[#00c9a7]/50 cursor-pointer"
     >
       {options.map(u => <option key={u} value={u}>{u}</option>)}
     </select>
@@ -47,7 +47,7 @@ function NumInput({ value, onChange, placeholder }: { value: string; onChange: (
       value={value}
       onChange={e => onChange(e.target.value)}
       placeholder={placeholder ?? "0"}
-      className="w-full bg-secondary border border-border text-[11px] font-mono text-foreground rounded-sm px-2 py-1 focus:outline-none focus:border-[#00c9a7]/50 placeholder:text-muted-foreground/40"
+      className="w-full bg-secondary border border-border text-[15px] font-mono text-foreground rounded-sm px-2 py-1 focus:outline-none focus:border-[#00c9a7]/50 placeholder:text-muted-foreground/40"
     />
   );
 }
@@ -56,24 +56,24 @@ function CalcSection({ title, number, children, result, resultLabel, onCalculate
   return (
     <div className="border border-border rounded-sm p-4 bg-card">
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[9px] font-mono text-muted-foreground border border-border rounded-sm px-1.5 py-0.5">{number}</span>
-        <h3 className="text-[11px] font-mono text-foreground font-medium">{title}</h3>
+        <span className="text-[13px] font-mono text-muted-foreground border border-border rounded-sm px-1.5 py-0.5">{number}</span>
+        <h3 className="text-[15px] font-mono text-foreground font-medium">{title}</h3>
       </div>
       <div className="space-y-2 mb-3">{children}</div>
       <div className="flex items-center gap-2">
         <button
           onClick={onCalculate}
-          className="flex items-center gap-1.5 bg-[#00c9a7] hover:bg-[#00b899] text-[#080c12] text-[10px] font-mono font-semibold px-3 py-1.5 rounded-sm transition-colors"
+          className="flex items-center gap-1.5 bg-[#00c9a7] hover:bg-[#00b899] text-[#080c12] text-[14px] font-mono font-semibold px-3 py-1.5 rounded-sm transition-colors"
         >
           {resultLabel} =
         </button>
-        <div className="flex-1 bg-secondary border border-border rounded-sm px-2 py-1 text-[11px] font-mono text-[#00c9a7] min-h-[28px] flex items-center">
+        <div className="flex-1 bg-secondary border border-border rounded-sm px-2 py-1 text-[15px] font-mono text-brand-ink min-h-[28px] flex items-center">
           {result || <span className="text-muted-foreground/40">—</span>}
         </div>
         {onUseResult && result && result !== "—" && (
           <button
             onClick={() => onUseResult(result)}
-            className="text-[9px] font-mono text-amber-400 border border-amber-400/30 hover:bg-amber-400/10 px-2 py-1 rounded-sm transition-colors whitespace-nowrap"
+            className="text-[13px] font-mono text-amber-400 border border-amber-400/30 hover:bg-amber-400/10 px-2 py-1 rounded-sm transition-colors whitespace-nowrap"
           >
             Use ↗
           </button>
@@ -153,8 +153,8 @@ export default function CalculatorWidget({ onUseResult, compact }: CalculatorWid
     <div className="space-y-4">
       {!compact && (
         <div>
-          <div className="text-[9px] font-mono tracking-[0.2em] text-muted-foreground mb-1">MOLARITY CALCULATOR</div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <div className="text-[13px] font-mono tracking-[0.2em] text-muted-foreground mb-1">MOLARITY CALCULATOR</div>
+          <p className="text-[14px] font-mono text-muted-foreground leading-relaxed">
             Calculators are independent and can be used in any order. Results of one calculator can be used as inputs for another.
           </p>
         </div>
@@ -164,16 +164,16 @@ export default function CalculatorWidget({ onUseResult, compact }: CalculatorWid
         {/* 1. Mass from V & C */}
         <CalcSection number={1} title="Mass from volume & concentration" result={c1res} resultLabel="Mass" onCalculate={calc1} onUseResult={onUseResult ? (v) => onUseResult(v, "Mass") : undefined}>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Concentration:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Concentration:</span>
             <NumInput value={c1conc} onChange={setC1conc} />
             <UnitSelect value={c1concU} options={CONC_UNITS} onChange={setC1concU} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Formula Weight (g/mol):</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Formula Weight (g/mol):</span>
             <NumInput value={c1fw} onChange={setC1fw} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Volume:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Volume:</span>
             <NumInput value={c1vol} onChange={setC1vol} />
             <UnitSelect value={c1volU} options={VOL_UNITS} onChange={setC1volU} />
           </div>
@@ -182,16 +182,16 @@ export default function CalculatorWidget({ onUseResult, compact }: CalculatorWid
         {/* 2. Volume from M & C */}
         <CalcSection number={2} title="Volume from mass & concentration" result={c2res} resultLabel="Volume" onCalculate={calc2} onUseResult={onUseResult ? (v) => onUseResult(v, "Volume") : undefined}>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Mass:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Mass:</span>
             <NumInput value={c2mass} onChange={setC2mass} />
             <UnitSelect value={c2massU} options={MASS_UNITS} onChange={setC2massU} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Formula Weight (g/mol):</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Formula Weight (g/mol):</span>
             <NumInput value={c2fw} onChange={setC2fw} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Concentration:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Concentration:</span>
             <NumInput value={c2conc} onChange={setC2conc} />
             <UnitSelect value={c2concU} options={CONC_UNITS} onChange={setC2concU} />
           </div>
@@ -200,21 +200,21 @@ export default function CalculatorWidget({ onUseResult, compact }: CalculatorWid
         {/* 3. Molarity from M & V */}
         <CalcSection number={3} title="Molarity from mass & volume" result={c3res} resultLabel="Molarity" onCalculate={calc3} onUseResult={onUseResult ? (v) => onUseResult(v, "Molarity") : undefined}>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Mass:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Mass:</span>
             <NumInput value={c3mass} onChange={setC3mass} />
             <UnitSelect value={c3massU} options={MASS_UNITS} onChange={setC3massU} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Formula Weight (g/mol):</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Formula Weight (g/mol):</span>
             <NumInput value={c3fw} onChange={setC3fw} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Volume:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Volume:</span>
             <NumInput value={c3vol} onChange={setC3vol} />
             <UnitSelect value={c3volU} options={VOL_UNITS} onChange={setC3volU} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Result unit:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Result unit:</span>
             <UnitSelect value={c3resU} options={CONC_UNITS} onChange={setC3resU} />
           </div>
         </CalcSection>
@@ -222,22 +222,22 @@ export default function CalculatorWidget({ onUseResult, compact }: CalculatorWid
         {/* 4. Dilute a stock */}
         <CalcSection number={4} title="Dilute a stock solution" result={c4res} resultLabel="Required volume" onCalculate={calc4} onUseResult={onUseResult ? (v) => onUseResult(v, "Required Volume") : undefined}>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Stock concentration:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Stock concentration:</span>
             <NumInput value={c4c1} onChange={setC4c1} />
             <UnitSelect value={c4c1U} options={CONC_UNITS} onChange={setC4c1U} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Desired concentration:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Desired concentration:</span>
             <NumInput value={c4c2} onChange={setC4c2} />
             <UnitSelect value={c4c2U} options={CONC_UNITS} onChange={setC4c2U} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Desired volume:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Desired volume:</span>
             <NumInput value={c4v2} onChange={setC4v2} />
             <UnitSelect value={c4v2U} options={VOL_UNITS} onChange={setC4v2U} />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground w-32 flex-shrink-0">Result unit:</span>
+            <span className="text-[14px] font-mono text-muted-foreground w-32 flex-shrink-0">Result unit:</span>
             <UnitSelect value={c4resU} options={VOL_UNITS} onChange={setC4resU} />
           </div>
         </CalcSection>
