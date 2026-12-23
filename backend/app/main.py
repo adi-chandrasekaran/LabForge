@@ -65,7 +65,7 @@ async def protect_local_cookie_writes(request: Request, call_next):
         if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("X-LabForge-Request") != "1":
             return JSONResponse({"detail": "Missing LabForge request header"}, status_code=403)
         public = {"/api/v1/health", "/api/v1/auth/status", "/api/v1/auth/login",
-                  "/api/v1/auth/bootstrap", "/api/v1/auth/logout"}
+                  "/api/v1/auth/bootstrap", "/api/v1/auth/register", "/api/v1/auth/logout"}
         if request.method != "OPTIONS" and request.url.path not in public and not request.url.path.startswith("/api/v1/docs"):
             with database.SessionLocal() as db:
                 db.info["request"] = request

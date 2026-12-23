@@ -55,6 +55,12 @@ class LocalAuthProvider:
     backend_name = "local"
 
     def get_current_user(self, db: Session) -> User:
+        account_user_id = db.info.get("account_user_id")
+        if account_user_id:
+            user = db.get(User, account_user_id)
+            if user and user.is_active:
+                return user
+            raise HTTPException(status_code=401, detail="This LabForge account is unavailable")
         request: Request | None = db.info.get("request")
         token = request.cookies.get("labforge_session") if request else None
         session = db.get(LocalSession, sha256(token.encode()).hexdigest()) if token else None

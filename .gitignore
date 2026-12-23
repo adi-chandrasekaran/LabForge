@@ -6,6 +6,7 @@ __pycache__/
 .pytest_cache/
 *.pyc
 data/*.sqlite3
+data/accounts/
 data/uploads/*
 !data/uploads/.gitkeep
 playwright-report/
@@ -15,6 +16,8 @@ test-results/
 .env.*
 !.env.example
 .local-run/
+build/
+LabForge.spec
 .DS_Store
 *.log
 *.db

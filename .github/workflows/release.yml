@@ -1,0 +1,66 @@
+name: Build downloadable LabForge
+permissions:
+  contents: write
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macOS-AppleSilicon
+            executable: LabForge
+          - os: macos-15-intel
+            platform: macOS-Intel
+            executable: LabForge
+          - os: windows-latest
+            platform: Windows
+            executable: LabForge.exe
+          - os: ubuntu-latest
+            platform: Linux
+            executable: LabForge
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: npm run build
+      - run: python -m pip install -r requirements-dev.txt pyinstaller
+      - run: python scripts/build-release.py
+      - name: Smoke-test download
+        env:
+          LABFORGE_EXECUTABLE: ${{ matrix.executable }}
+        run: python scripts/smoke-release.py
+      - name: Package download
+        env:
+          LABFORGE_PLATFORM: ${{ matrix.platform }}
+          LABFORGE_EXECUTABLE: ${{ matrix.executable }}
+        run: python -c "import os,shutil,pathlib; shutil.make_archive(str(pathlib.Path('dist') / ('LabForge-' + os.environ['LABFORGE_PLATFORM'])), 'zip', 'dist', os.environ['LABFORGE_EXECUTABLE'])"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LabForge-${{ matrix.platform }}
+          path: dist/LabForge-${{ matrix.platform }}.zip
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LabForge-*
+          path: downloads
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "${GITHUB_REF_NAME}" downloads/LabForge-*/* --title "LabForge ${GITHUB_REF_NAME}" --generate-notes

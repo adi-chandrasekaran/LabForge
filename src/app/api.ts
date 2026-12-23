@@ -986,7 +986,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     response = await fetch(`${API_BASE}${path}`, { ...init, headers, credentials: "include" });
   } catch (error) {
     if (init?.signal?.aborted) throw error;
-    throw new ApiRequestError("Could not reach the LabForge API. Check that the local backend is running.", 0);
+    throw new ApiRequestError("LabForge is not responding at this address. Reopen the LabForge launcher and use the new browser tab, or run make start if using the source checkout.", 0);
   }
   if (!response.ok) {
     const raw = await response.text();
@@ -1218,6 +1218,9 @@ export async function fetchLocalAuthStatus(): Promise<LocalAuthStatus> {
 }
 export async function bootstrapLocalAccount(payload: { email: string; display_name: string; password: string }): Promise<UserRecord> {
   return toUserRecord(await request<ApiUser>("/auth/bootstrap", { method: "POST", body: JSON.stringify(payload) }));
+}
+export async function registerLocalAccount(payload: { email: string; display_name: string; password: string }): Promise<UserRecord> {
+  return toUserRecord(await request<ApiUser>("/auth/register", { method: "POST", body: JSON.stringify(payload) }));
 }
 export async function loginLocalAccount(email: string, password: string): Promise<UserRecord> {
   return toUserRecord(await request<ApiUser>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }));
