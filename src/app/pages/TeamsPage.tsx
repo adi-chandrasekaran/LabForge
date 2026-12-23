@@ -64,6 +64,7 @@ export default function TeamsPage() {
   const [members, setMembers] = useState<LabMemberRecord[]>([]);
   const [me, setMe] = useState<UserRecord | null>(null);
   const [localAccounts, setLocalAccounts] = useState(false);
+  const [backendMismatch, setBackendMismatch] = useState(false);
   const [memberDialogOpen, setMemberDialogOpen] = useState(false);
   const [memberBusy, setMemberBusy] = useState(false);
   const [memberForm, setMemberForm] = useState({ display_name: "", email: "", role: "phd", password: "" });
@@ -90,13 +91,12 @@ export default function TeamsPage() {
       try {
         setLoadingChannels(true);
         setError(null);
-        const [nextChannels, nextWorkflowOptions, nextExperimentOptions, nextMembers, currentUser, authStatus] = await Promise.all([
+        const [nextChannels, nextWorkflowOptions, nextExperimentOptions, nextMembers, currentUser] = await Promise.all([
           fetchChatChannels(),
           fetchWorkflowReferenceOptions(),
           fetchExperimentReferenceOptions(),
           fetchLabMembers(),
           fetchCurrentUser(),
-          fetchLocalAuthStatus(),
         ]);
         if (cancelled) {
           return;
@@ -107,7 +107,12 @@ export default function TeamsPage() {
         setExperimentOptions(nextExperimentOptions);
         setMembers(nextMembers);
         setMe(currentUser);
-        setLocalAccounts(authStatus.backend === "local");
+        try {
+          const authStatus = await fetchLocalAuthStatus();
+          if (!cancelled) { setLocalAccounts(authStatus.backend === "local"); setBackendMismatch(false); }
+        } catch {
+          if (!cancelled) setBackendMismatch(true);
+        }
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : "Failed to load teams");
@@ -360,6 +365,7 @@ export default function TeamsPage() {
           <div className="text-[10px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
         </div>
       )}
+      {backendMismatch && <div role="alert" className="mb-5 rounded-sm border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[10px] text-amber-200">The backend is still running an older LabForge version. Run <code>make stop</code> and <code>make start</code> from the LabForge source folder, then refresh this page.</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-[320px_minmax(0,1fr)] gap-4">
         <aside className="border border-border rounded-sm bg-card min-h-[680px]">

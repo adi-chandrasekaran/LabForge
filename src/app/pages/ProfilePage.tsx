@@ -14,6 +14,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [localAccounts, setLocalAccounts] = useState(false);
+  const [backendMismatch, setBackendMismatch] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
@@ -25,11 +26,14 @@ export default function ProfilePage() {
       try {
         setLoading(true);
         setError(null);
-        const [nextSummary, auth] = await Promise.all([fetchProfileSummary(), fetchLocalAuthStatus()]);
+        const nextSummary = await fetchProfileSummary();
         if (!cancelled) {
           setSummary(nextSummary);
-          setLocalAccounts(auth.backend === "local");
         }
+        try {
+          const auth = await fetchLocalAuthStatus();
+          if (!cancelled) { setLocalAccounts(auth.backend === "local"); setBackendMismatch(false); }
+        } catch { if (!cancelled) setBackendMismatch(true); }
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : "Failed to load profile");
@@ -77,6 +81,7 @@ export default function ProfilePage() {
           <div className="text-[10px] font-mono text-red-200/80 mt-1 break-words">{error}</div>
         </div>
       )}
+      {backendMismatch && <div role="alert" className="mb-5 rounded-sm border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[10px] text-amber-200">The backend is still running an older LabForge version. Run <code>make stop</code> and <code>make start</code>, then refresh this page.</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
         <div className="space-y-4">
