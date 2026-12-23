@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from fastapi import APIRouter, HTTPException, status
 from .config import get_settings
+from .collaboration import ENABLED as COLLABORATION_ENABLED
 from .schemas import ExternalDocRead, ExternalDocSummaryRead
 
 
@@ -13,7 +14,8 @@ docs_root = (settings.project_root / "external-docs").resolve()
 
 
 def _all_doc_paths() -> list[Path]:
-    return sorted(docs_root.glob("*.md"))
+    return sorted(path for path in docs_root.glob("*.md")
+                  if COLLABORATION_ENABLED or path.stem not in {"teams-and-chat", "roles"})
 
 
 def _slug_from_path(path: Path) -> str:
@@ -40,6 +42,8 @@ def _doc_summary(path: Path) -> ExternalDocSummaryRead:
 
 
 def _resolve_doc_path(slug: str) -> Path:
+    if not COLLABORATION_ENABLED and slug in {"teams-and-chat", "roles"}:
+        raise HTTPException(status_code=404, detail="Document not found")
     candidate = (docs_root / f"{slug}.md").resolve()
     if docs_root not in candidate.parents or not candidate.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")

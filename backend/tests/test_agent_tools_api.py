@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pytest
+from backend.app.collaboration import ENABLED as COLLABORATION_ENABLED
+
 from backend.app import database
 from backend.app.models import ChatChannel
 
@@ -17,10 +20,13 @@ def test_agent_tool_catalog_exposes_nmr_schemas_and_permissions(client) -> None:
     payload = response.json()
 
     tools = {tool["name"]: tool for tool in payload["tools"]}
-    assert {"get_project", "get_experiment", "create_note", "get_sample", "get_spectrum", "calculate_chemical_shift_perturbation"}.issubset(tools)
+    assert {"get_project", "get_experiment", "get_sample", "get_spectrum", "calculate_chemical_shift_perturbation"}.issubset(tools)
     assert tools["get_experiment"]["input_schema"]["required"] == ["experiment_id"]
-    assert tools["create_note"]["confirmation_required"] is True
-    assert tools["create_note"]["side_effect"].startswith("creates one ChatMessage")
+    if COLLABORATION_ENABLED:
+        assert tools["create_note"]["confirmation_required"] is True
+        assert tools["create_note"]["side_effect"].startswith("creates one ChatMessage")
+    else:
+        assert "create_note" not in tools
     assert "properties" in tools["get_project"]["output_schema"]
     assert payload["unavailable_tools"] == []
 
@@ -117,6 +123,7 @@ def test_note_search_validation_and_deterministic_errors(client) -> None:
     assert unknown.json()["error"]["code"] == "tool_not_found"
 
 
+@pytest.mark.skipif(not COLLABORATION_ENABLED, reason="Collaboration is dormant")
 def test_chat_tools_enforce_lab_scope_and_confirmed_note_creation(client) -> None:
     channels = invoke(client, "list_chat_channels")
     assert channels.status_code == 200

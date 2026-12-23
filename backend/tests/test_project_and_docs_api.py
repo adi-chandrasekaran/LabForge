@@ -1,3 +1,6 @@
+import pytest
+from backend.app.collaboration import ENABLED as COLLABORATION_ENABLED
+
 def test_list_and_create_projects(client) -> None:
     seeded_response = client.get("/api/v1/projects")
     assert seeded_response.status_code == 200
@@ -86,6 +89,7 @@ def test_new_project_gets_blank_experimental_workflow_and_can_delete_cascade(cli
     assert workflows_after_delete.json() == []
 
 
+@pytest.mark.skipif(not COLLABORATION_ENABLED, reason="Member sharing is dormant")
 def test_project_detail_update_delete_and_lab_members(client) -> None:
     members_response = client.get("/api/v1/users/lab-members")
     assert members_response.status_code == 200

@@ -1,5 +1,6 @@
 import { Link, useLocation, Outlet } from "react-router";
 import { useEffect, useState } from "react";
+import { COLLABORATION_ENABLED } from "./collaboration";
 import {
   Home, FolderOpen, GitBranch, Calculator, User,
   Users, FlaskConical, ChevronRight, BookOpen, RefreshCcw, ClipboardCheck, Bot, Database, Library, LogOut,
@@ -27,7 +28,7 @@ const NAV = [
   { path: "/nmr-data", label: "NMR DATA", icon: Database },
   { path: "/standardized-workflows", label: "STANDARDIZED", icon: BookOpen },
   { path: "/calculator", label: "CALCULATOR", icon: Calculator },
-  { path: "/teams", label: "TEAMS & CHATS", icon: Users },
+  ...(COLLABORATION_ENABLED ? [{ path: "/teams", label: "TEAMS & CHATS", icon: Users }] : []),
   { path: "/docs", label: "DOCS", icon: BookOpen },
   { path: "/profile", label: "PROFILE", icon: User },
 ];

@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .chat_routes import _serialize_channel, _serialize_message
+from .collaboration import ENABLED as COLLABORATION_ENABLED
 from .services.experiments import _serialize_experiment
 from .models import User
 from .services.projects import serialize_project
@@ -403,12 +404,15 @@ def catalog() -> AgentToolCatalogRead:
                 model_callable=tool.model_callable,
             )
             for tool in TOOL_REGISTRY.values()
+            if COLLABORATION_ENABLED or tool.name not in {"list_lab_members", "list_chat_channels", "list_channel_messages", "create_note"}
         ],
         unavailable_tools=UNAVAILABLE_TOOLS,
     )
 
 
 def invoke(db: Session, user: User, tool_name: str, request: ToolInvocationRequest, context: Optional[ToolExecutionContext] = None) -> ToolInvocationResponse:
+    if not COLLABORATION_ENABLED and tool_name in {"list_lab_members", "list_chat_channels", "list_channel_messages", "create_note"}:
+        raise ToolInvocationException(404, "tool_not_found", "The requested tool is not registered.")
     tool = TOOL_REGISTRY.get(tool_name)
     if tool is None:
         unavailable = next((item for item in UNAVAILABLE_TOOLS if item.name == tool_name), None)

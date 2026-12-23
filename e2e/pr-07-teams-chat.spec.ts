@@ -1,4 +1,7 @@
+import { COLLABORATION_ENABLED } from "../src/app/collaboration";
 import { expect, test } from '@playwright/test'
+
+test.skip(!COLLABORATION_ENABLED, "Collaboration is dormant in individual notebooks");
 
 test('PR 7 demo creates a channel, posts a referenced message, and persists after reload', async ({ page }) => {
   const stamp = Date.now()
